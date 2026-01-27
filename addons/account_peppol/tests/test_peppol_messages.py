@@ -719,6 +719,9 @@ class TestPeppolSelfBillingImport(TestPeppolMessageCommon):
         """Test that when two companies exist in the database and both are registered on Peppol, receiving a
         self-billed invoice from Peppol assigns the invoice to the correct company."""
 
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
+
         other_company = self.setup_other_company()['company']
         other_company.write(
             {

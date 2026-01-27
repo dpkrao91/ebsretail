@@ -8,6 +8,9 @@ from freezegun import freeze_time
 class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
 
     def test_partial_import_tax_manual_tax_amounts(self):
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
+
         # Fail to retrieve the tax.
         invoice = self._import_invoice_as_attachment_on(
             test_name='test_partial_import_tax_manual_tax_amounts',
@@ -39,6 +42,8 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
             ],
         )
 
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
         # Lines are linked to a single tax, the tax amount has been fixed
         tax_21 = self.percent_tax(21.0)
         invoice = self._import_invoice_as_attachment_on(
@@ -72,6 +77,8 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
         )
 
     def test_partial_import_tax_charge_to_fixed_tax(self):
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
         tax_21 = self.percent_tax(21.0)
 
         # Fail to retrieve the tax.
@@ -101,6 +108,8 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
             ],
         )
 
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
         # Lines are linked to a single tax, the tax amount has been fixed
         recupel = self.fixed_tax(1.0, name='RECUPEL', include_base_amount=True, sequence=0)
         invoice = self._import_invoice_as_attachment_on(
@@ -131,6 +140,8 @@ class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
 
     @freeze_time('2020-01-01')
     def test_partial_import_tax_manual_tax_amounts_invoice_predictive(self):
+        # Clear the cursor cache to avoid missing error
+        self.env.cr.cache.pop('retrieved_tax_map', None)
         self.ensure_installed('account_accountant')
 
         tax_21_1 = self.percent_tax(21.0)
