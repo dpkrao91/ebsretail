@@ -215,11 +215,13 @@
                                     </div>
                                 </div>
                             </div>
+                            <t t-call="website_sale.checkout_container_dropzone"/>
                         </div>
                     </div>
                     <!-- Mobile Order Summary | Bottom of page and Offcanvas -->
                     <t t-if="not show_shorter_cart_summary and show_mobile_cart_summary">
                         <div class="o_mobile_summary d-lg-none sticky-bottom mt-auto bg-body">
+                            <t t-call="website_sale.checkout_container_dropzone"/>
                             <button
                                 class="btn btn-light d-flex justify-content-between align-items-center gap-2 w-100 mb-2"
                                 data-bs-toggle="offcanvas"
@@ -303,7 +305,16 @@
                     <t t-call="website_sale.navigation_buttons"/>
                 </div>
             </div>
+            <t t-call="website_sale.checkout_container_dropzone"/>
         </div>
+    </template>
+
+    <template id="website_sale.checkout_container_dropzone">
+        <nav
+            t-if="show_navigation_button and website_sale_order and website_sale_order.website_order_line"
+            class="mt-2 mb-3 oe_empty"
+            id="oe_structure_website_sale_checkout_container"
+        />
     </template>
 
     <!-- Called in `website_sale.checkout_layout` and `website_sale.confirmation`. -->
