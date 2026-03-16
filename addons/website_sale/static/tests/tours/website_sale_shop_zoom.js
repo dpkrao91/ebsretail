@@ -1,6 +1,11 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
+import {
+    clickOnEditAndWaitEditMode,
+    clickOnSave,
+    registerWebsitePreviewTour,
+} from "@website/js/tours/tour_utils";
 
 var imageSelector = '#o-carousel-product .carousel-item.active img';
 var imageName = "A Colorful Image";
@@ -50,3 +55,56 @@ registry.category("web_tour.tours").add('shop_zoom', {
         trigger: '.o_wsale_image_viewer',
     },
 ]});
+
+registerWebsitePreviewTour(
+    "shop_zoom_grid_image_order",
+    {
+        url: "/shop?debug=1&search=" + imageName,
+    },
+    () => [
+        {
+            content: "select " + imageName,
+            trigger: `:iframe .oe_product_cart a:text(${imageName})`,
+            run: "click",
+        },
+        ...clickOnEditAndWaitEditMode(),
+        {
+            content: "open customize tab",
+            trigger: ".o_we_customize_snippet_btn",
+            run: "click",
+        },
+        {
+            content: "open the image layout selector",
+            trigger: "we-select[data-name='o_wsale_image_layout'] we-toggler",
+            run: "click",
+        },
+        {
+            content: "switch to grid layout",
+            trigger:
+                "we-select[data-name='o_wsale_image_layout'] we-button[data-set-image-layout='grid']",
+            run: "click",
+        },
+        ...clickOnSave(),
+        // This step ensures that when a user clicks an image in the grid,
+        // the image viewer opens on the same image the user visually
+        // selected.
+        {
+            content: "click the second image in the grid (top-right image)",
+            trigger: ":iframe .o_wsale_product_page_grid_column:nth-child(2) .product_detail_img",
+            run: "click",
+        },
+        {
+            content: "check the image viewer opened",
+            trigger: ":iframe .o_wsale_image_viewer",
+        },
+        {
+            content: "verify that the same image is selected in the viewer (second image)",
+            trigger: ":iframe .o_wsale_image_viewer_carousel li:nth-child(2).active",
+        },
+        {
+            content: "close the image viewer",
+            trigger: ":iframe .o_wsale_image_viewer_header span.fa-times",
+            run: "click",
+        },
+    ]
+);

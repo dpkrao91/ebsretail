@@ -211,6 +211,8 @@ class TestWebsiteSaleImage(HttpCase):
 
         self.start_tour("/", 'shop_zoom', login="admin")
 
+        self.start_tour("/", 'shop_zoom_grid_image_order', login="admin")
+
         # CASE: unlink move image to fallback if fallback image empty
         template.image_1920 = False
         product_red.unlink()
