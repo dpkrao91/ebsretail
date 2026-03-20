@@ -86,7 +86,7 @@ class TestSaPosInvoice(TestPoSCommon, TestPointOfSaleHttpCommon):
             {
                 'pos_order_lines_ui_args': [(self.product_a, 1)],
                 'customer': self.customer,
-                'is_invoiced': False,
+                'is_singly_invoiced': False,
             }
             for _ in range(2)
         ]).values(), self.env['pos.order'])
