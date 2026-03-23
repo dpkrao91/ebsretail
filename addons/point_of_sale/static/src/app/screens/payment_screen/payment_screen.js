@@ -1,6 +1,13 @@
 import { _t } from "@web/core/l10n/translation";
 import { parseFloat } from "@web/views/fields/parsers";
+<<<<<<< c3a2939b52875e2ca5da59c7606c8fd8737c7f38
 import { useErrorHandlers } from "@point_of_sale/app/hooks/hooks";
+||||||| 7909e15a9ab05b12acb7d74bcee1a56777cf00fb
+import { useErrorHandlers, useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+=======
+import { formatCurrency } from "@web/core/currency";
+import { useErrorHandlers, useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
+>>>>>>> 96931df072327073279a28992b7fa4ec23e93e71
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 
@@ -227,7 +234,10 @@ export class PaymentScreen extends Component {
 
         this.dialog.add(NumberPopup, {
             title: tip.amount > 0 ? _t("Change Tip") : _t("Add Tip"),
-            startingValue: String(tip.value || amount || 0),
+            startingValue:
+                tip.type === "percent"
+                    ? String(tip.value || 0)
+                    : formatCurrency(tip.amount || amount || 0),
             startingType: tip.type || "fixed",
             types: [
                 { name: "fixed", symbol: this.pos.currency.symbol },
