@@ -66,7 +66,7 @@ response = DynamicFilter._get_products('alternative_products', product_template_
         <field name="state">code</field>
         <field name="code">
 DynamicFilter = model.env['website.snippet.filter']
-response = DynamicFilter._prepare_category_list_data(parent_id=request.params.get('parentId'))
+response = DynamicFilter._prepare_category_list_data()
         </field>
     </record>
     <!-- Dynamic Filter -->
