@@ -1862,6 +1862,7 @@ class HrEmployee(models.Model):
             return res
 
         date_from = fields.Date.to_date(date_from)
+<<<<<<< 3b5ab27105fec1f12d7790a968bb32d491116223
         versions_by_employee = self.env['hr.version'].sudo()._read_group(
             domain=[
                 ('employee_id', 'in', self.ids),
@@ -1923,6 +1924,18 @@ class HrEmployee(models.Model):
         for employee, versions in versions_by_employee:
             if versions:
                 res[employee.id] = versions[0].hours_per_day
+||||||| 06bc382d8f722ef87c23e360992df0743e350172
+        for employee in self:
+            employee_versions_sudo = employee.sudo().version_ids.filtered(lambda v: v._is_in_contract(date_from))
+            if employee_versions_sudo:
+                res[employee.id] = employee_versions_sudo[0].resource_calendar_id.sudo(False)
+=======
+        employees_sudo = self if self.env.su else self.sudo()
+        for employee in employees_sudo:
+            employee_versions_sudo = employee.version_ids.filtered(lambda v: v._is_in_contract(date_from))
+            if employee_versions_sudo:
+                res[employee.id] = employee_versions_sudo[0].resource_calendar_id.sudo(self.env.su)
+>>>>>>> 048d0da1e43b000834905ba106a0c0f9e720452d
         return res
 
     def _get_version_periods(self, start, stop, field=None, check_contract=False):
