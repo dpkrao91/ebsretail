@@ -300,9 +300,25 @@ class ResPartner(models.Model):
                 })
                 new_value = peppol_state
 
+<<<<<<< 878fb373a5a76546462e535b1e57ede0e0cb9519
         if new_value != old_value:
             self_partner.peppol_verification_state = new_value
             self._log_verification_state_update(company, old_value, self_partner.peppol_verification_state)
+||||||| ae643476214a496b565605fb91cbb3fab1d5b0a3
+            if (
+                not self.account_peppol_is_endpoint_valid
+                and self.peppol_eas in ('0208', '9925')
+            ):
+                inverse_eas = '9925' if self.peppol_eas == '0208' else '0208'
+                inverse_endpoint = f'BE{self.peppol_endpoint}' if self.peppol_eas == '0208' else self.peppol_endpoint[2:]
+                if self._check_peppol_participant_exists(f'{inverse_eas}:{inverse_endpoint}', ubl_cii_format=self.ubl_cii_format):
+                    self.write({
+                        'peppol_eas': inverse_eas,
+                        'peppol_endpoint': inverse_endpoint,
+                        'account_peppol_is_endpoint_valid': True,
+                    })
+=======
+>>>>>>> 207b0c3858b4689d19d40414ea1fcebeb3ad13e0
         return False
 
     @api.model
