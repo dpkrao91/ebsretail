@@ -50,7 +50,7 @@ export class SelfOrderRouter extends Reactive {
      * (this means that we don't make additional requests to the server)
      * @param {string} route
      */
-    navigate(routeName, routeParams = {}) {
+    navigate(routeName, routeParams = {}, historyState = {}) {
         const { route } = this.registeredRoutes[routeName];
         const url = new URL(browser.location.href);
 
@@ -59,7 +59,7 @@ export class SelfOrderRouter extends Reactive {
             (match, paramName) => routeParams[paramName]
         );
 
-        history.pushState({}, "", url);
+        history.pushState(historyState, "", url);
         this.path = window.location.pathname;
         this.historyPage = this.path;
     }
