@@ -687,16 +687,37 @@ export class PosOrder extends PosOrderAccounting {
         return this.config.preparationCategories;
     }
 
+    dataMaker(prepOrPosLine, quantity) {
+        const line = prepOrPosLine.pos_order_line_id || prepOrPosLine;
+        const product = line.product_id;
+        const attributes = line.attribute_value_ids || [];
+        return {
+            line: line,
+            data: {
+                basic_name: line.order_id?.config_id.module_pos_restaurant
+                    ? line.product_id.name
+                    : line.product_id.display_name,
+                product_id: product.id,
+                attribute_value_names: attributes.map((a) => a.name),
+                quantity: quantity,
+                note: getStrNotes(line?.getNote?.() || false),
+                customer_note: getStrNotes(line?.getCustomerNote?.() || false),
+                pos_categ_id: product.pos_categ_ids[0]?.id || 0,
+                pos_categ_sequence: product.pos_categ_ids[0]?.sequence || 0,
+                group: line?.getCourse?.() || false,
+                combo_line_ids: line?.combo_line_ids,
+                combo_parent_uuid: line?.combo_parent_id?.uuid,
+            },
+        };
+    }
+
     get preparationChanges() {
-        const preparationLines = this.prepLines;
-        const orderlines = this.lines;
-        const existingQuantityStack = {};
         const changes = {
             quantity: 0,
             categoryCount: {},
-            addedQuantity: {},
-            removedQuantity: {},
-            noteUpdate: {},
+            addedQuantity: [],
+            removedQuantity: [],
+            noteUpdate: [],
         };
 
         const hasPreparationCategory = (product) => {
@@ -706,76 +727,54 @@ export class PosOrder extends PosOrderAccounting {
             return product.parentPosCategIds.some((id) => this.preparationCategories.has(id));
         };
 
-        for (const prepLine of preparationLines || []) {
-            const key = keyMaker(prepLine);
-
-            if (!existingQuantityStack[key]) {
-                existingQuantityStack[key] = {
-                    quantity: 0,
-                    preparationLines: [],
-                };
+        const addCategoryCount = (category, delta) => {
+            if (!changes.categoryCount[category.id]) {
+                changes.categoryCount[category.id] = { name: category.name, count: 0 };
             }
+            changes.quantity += Math.abs(delta);
+            changes.categoryCount[category.id].count += delta;
+        };
 
-            existingQuantityStack[key].preparationLines.push(prepLine);
-            existingQuantityStack[key].quantity += prepLine.quantity - prepLine.cancelled;
-        }
-
-        for (const orderline of orderlines) {
-            const key = keyMaker(orderline);
+        for (const orderline of this.lines) {
             const product = orderline.product_id;
             const category = product.pos_categ_ids.find((c) =>
                 this.preparationCategories.has(c.id)
             );
+            const shouldCountCategory = category && !orderline.combo_line_ids?.length;
             const hasPrepaCategory =
                 hasPreparationCategory(product) ||
-                orderline.combo_line_ids?.some((line) =>
-                    hasPreparationCategory(line.getProduct())
-                ) ||
-                false;
+                orderline.combo_line_ids?.some((line) => hasPreparationCategory(line.getProduct()));
             // make orderline ignored by preparation printers if at least one child orderline has
             // already been sent to the kitchen for converted combos
             const convertedCombo = orderline.combo_line_ids?.some(
-                (cl) => cl.prep_line_ids.length > 0
+                (cl) =>
+                    cl.prep_line_ids.length > 0 &&
+                    orderline.combo_line_ids?.every((cl) => cl.prepQty >= cl.qty)
             );
 
             if (!hasPrepaCategory || convertedCombo) {
-                delete existingQuantityStack[key];
                 orderline.setHasChange(false);
                 continue;
             }
-            if (existingQuantityStack[key]) {
-                existingQuantityStack[key].quantity -= orderline.qty;
-            }
 
-            const qty = Math.abs(existingQuantityStack[key]?.quantity || orderline.qty);
-            if (!existingQuantityStack[key] || existingQuantityStack[key].quantity < 0) {
-                if (changes.addedQuantity[key]) {
-                    changes.addedQuantity[key].lines.push(orderline);
-                    orderline.setHasChange(true);
-                    continue;
-                } else {
-                    changes.addedQuantity[key] = dataMaker(orderline, qty);
+            const quantityDiff = orderline.qty - orderline.prepQty;
+            if (quantityDiff > 0) {
+                changes.addedQuantity.push(this.dataMaker(orderline, quantityDiff));
+
+                if (shouldCountCategory) {
+                    addCategoryCount(category, quantityDiff);
                 }
-
-                if (category && changes.addedQuantity[key].data.combo_line_ids?.length === 0) {
-                    if (!changes.categoryCount[category.id]) {
-                        changes.categoryCount[category.id] = {
-                            name: category.name,
-                            count: 0,
-                        };
-                    }
-                    changes.quantity += qty;
-                    changes.categoryCount[category.id].count += qty;
+            } else if (quantityDiff < 0) {
+                changes.removedQuantity.push(this.dataMaker(orderline, quantityDiff));
+                if (shouldCountCategory) {
+                    addCategoryCount(category, quantityDiff);
                 }
-
-                orderline.setHasChange(true);
-                continue;
             }
 
             if (orderline.changeNote) {
-                changes.noteUpdate[key] = dataMaker(orderline, qty);
-                if (changes.noteUpdate[key].data.combo_line_ids?.length === 0) {
-                    if (!changes.categoryCount[["noteUpdate"]]) {
+                changes.noteUpdate.push(this.dataMaker(orderline, quantityDiff));
+                if (shouldCountCategory) {
+                    if (!changes.categoryCount["noteUpdate"]) {
                         changes.categoryCount["noteUpdate"] = {
                             name: _t("Note"),
                             count: 0,
@@ -784,36 +783,38 @@ export class PosOrder extends PosOrderAccounting {
                     changes.categoryCount["noteUpdate"].count += 1;
                 }
                 orderline.setHasChange(true);
-                continue;
+            } else {
+                orderline.setHasChange(quantityDiff !== 0);
             }
-
-            orderline.setHasChange(false);
         }
 
-        for (const [key, data] of Object.entries(existingQuantityStack)) {
-            if (data.quantity <= 0) {
+        // Checks whether an orderline has been deleted from the order since it
+        // was last sent to the preparation tools. If so we add this to the changes.
+
+        const removedOrderlines = this.prep_order_ids
+            .flatMap((o) => o.prep_line_ids)
+            .filter((l) => !l.pos_order_line_id && l.quantity > l.cancelled);
+        const removedByKey = {};
+
+        for (const prepLine of removedOrderlines) {
+            const key = keyMaker(prepLine);
+            if (!removedByKey[key]) {
+                removedByKey[key] = { quantity: 0, prepLine };
+            }
+            removedByKey[key].quantity += prepLine.quantity - prepLine.cancelled;
+        }
+        for (const { quantity, prepLine } of Object.values(removedByKey)) {
+            if (quantity <= 0) {
                 continue;
             }
-            const line = data.preparationLines[0];
-            const product = line.product_id;
+            const product = prepLine.product_id;
             const category = product.pos_categ_ids.find((c) =>
                 this.preparationCategories.has(c.id)
             );
-
-            if (category) {
-                changes.removedQuantity[key] = dataMaker(line, -data.quantity);
-                if (category && changes.removedQuantity[key].data.combo_line_ids?.length === 0) {
-                    if (!changes.categoryCount[category.id]) {
-                        changes.categoryCount[category.id] = {
-                            name: category.name,
-                            count: 0,
-                        };
-                    }
-
-                    changes.quantity += data.quantity;
-                    changes.categoryCount[category.id].count -= data.quantity;
-                }
-                line.pos_order_line_id?.setHasChange(true);
+            const lineData = this.dataMaker(prepLine, -quantity);
+            changes.removedQuantity.push(lineData);
+            if (category && lineData.data.combo_line_ids?.length === 0) {
+                addCategoryCount(category, -quantity);
             }
         }
 
@@ -831,16 +832,13 @@ export class PosOrder extends PosOrderAccounting {
         );
 
         if (noteCount) {
-            changes.categoryCount[["generalNoteUpdate"]] = {
+            changes.categoryCount["generalNoteUpdate"] = {
                 name: _t("Message"),
                 count: noteCount,
             };
         }
 
         changes.categoryCount = Object.values(changes.categoryCount);
-        changes.addedQuantity = Object.values(changes.addedQuantity);
-        changes.removedQuantity = Object.values(changes.removedQuantity);
-        changes.noteUpdate = Object.values(changes.noteUpdate);
 
         return changes;
     }
@@ -860,42 +858,37 @@ export class PosOrder extends PosOrderAccounting {
 
             let prepOrder = null;
             for (const change of allChanges) {
-                const lines = change.lines;
+                const line = change.line;
                 const data = change.data;
 
                 if (data.quantity > 0) {
                     const order = (prepOrder ||= this.models["pos.prep.order"].create({
                         pos_order_id: this,
                     }));
-                    for (const line of lines) {
-                        this.models["pos.prep.line"].create({
-                            prep_order_id: order,
-                            pos_order_line_id: line,
-                            product_id: line.getProduct().id,
-                            quantity: line.qty - line.prepQty,
-                            cancelled: 0,
-                            attribute_value_ids: line.attribute_value_ids,
-                        });
-                    }
+                    this.models["pos.prep.line"].create({
+                        prep_order_id: order,
+                        pos_order_line_id: line,
+                        product_id: line.getProduct().id,
+                        quantity: data.quantity,
+                        cancelled: 0,
+                        attribute_value_ids: line.attribute_value_ids,
+                    });
                 } else {
-                    let toCancel = data.quantity;
-                    const mainKey = keyMaker(lines[0]);
-                    for (const prepLine of [...this.prepLines].reverse()) {
-                        const key = keyMaker(prepLine);
-                        if (key !== mainKey) {
-                            continue;
-                        }
-
+                    let toCancel = -data.quantity;
+                    let prepLinesToCancel;
+                    if (line.model.name === "pos.order.line") {
+                        prepLinesToCancel = line.prep_line_ids;
+                    } else {
+                        const mainKey = keyMaker(line);
+                        prepLinesToCancel = [...this.prepLines].filter(
+                            (pl) => !pl.pos_order_line_id && keyMaker(pl) === mainKey
+                        );
+                    }
+                    for (const prepLine of prepLinesToCancel.toReversed()) {
                         const lineQty = prepLine.quantity - prepLine.cancelled;
-                        let toCancelBis = toCancel;
-                        if (prepLine.pos_order_line_id) {
-                            toCancelBis = -(
-                                prepLine.pos_order_line_id.prepQty - prepLine.pos_order_line_id.qty
-                            );
-                        }
-                        const cancellable = Math.min(lineQty, -toCancelBis);
+                        const cancellable = Math.min(lineQty, toCancel);
                         prepLine.cancelled += cancellable;
-                        toCancel += cancellable;
+                        toCancel -= cancellable;
                         if (toCancel >= 0) {
                             break;
                         }
@@ -907,7 +900,7 @@ export class PosOrder extends PosOrderAccounting {
         // Update last known state to avoid re-sending changes
         this.uiState.last_general_customer_note = this.general_customer_note;
         this.uiState.last_internal_note = this.internal_note;
-        this.lines.map((line) => {
+        this.lines.forEach((line) => {
             line.setHasChange(false);
             line.uiState.last_internal_note = line.getNote() || "";
             line.uiState.last_customer_note = line.getCustomerNote() || "";
@@ -926,7 +919,7 @@ export class PosOrder extends PosOrderAccounting {
         if (opts.cancelled) {
             removedQuantity = this.lines.map(
                 (l) =>
-                    dataMaker(
+                    this.dataMaker(
                         l,
                         l.prep_line_ids.reduce(
                             (sum, obj) => sum + (obj.quantity - obj.cancelled),
@@ -949,46 +942,14 @@ export class PosOrder extends PosOrderAccounting {
     }
 }
 
-// This method must stay aligned with the backend method
-// `_generate_line_key` in `point_of_sale/models/pos_prep_order.py`
-const keyMaker = (line) => {
-    const orderline = line.pos_order_line_id || line;
+const keyMaker = (prepLine) => {
     const objectKey = {
-        product_id: orderline.product_id.id,
-        combo_parent_id: orderline.combo_parent_id?.id,
-        combo_line_ids: orderline.combo_line_ids.map((c) => c.id).sort(),
-        attribute_value_ids: orderline.attribute_value_ids.map((a) => a.id).sort(),
-        note: orderline?.getNote?.() || "",
-        customer_note: orderline?.getCustomerNote?.() || "",
-        pack_lot_ids: orderline.pack_lot_ids?.map((c) => c.id).sort(),
+        product_id: prepLine.product_id.id,
+        combo_parent_id: prepLine.combo_parent_id?.id,
+        combo_line_ids: prepLine.combo_line_ids.map((c) => c.id).sort(),
+        attribute_value_ids: prepLine.attribute_value_ids.map((a) => a.id).sort(),
     };
     return JSON.stringify(objectKey);
-};
-
-const dataMaker = (prepOrPosLine, quantity) => {
-    const line = prepOrPosLine.pos_order_line_id || prepOrPosLine;
-    const product = line.product_id;
-    const attributes = line.attribute_value_ids || [];
-    const trackingStr = product.tracking == "lot" ? _t("Lot:") : _t("SN:");
-    return {
-        lines: [line],
-        data: {
-            basic_name: line.order_id?.config_id.module_pos_restaurant
-                ? line.product_id.name
-                : line.product_id.display_name,
-            product_id: product.id,
-            attribute_value_names: attributes.map((a) => a.name),
-            quantity: quantity,
-            note: getStrNotes(line?.getNote?.() || false),
-            customer_note: getStrNotes(line?.getCustomerNote?.() || false),
-            pos_categ_id: product.pos_categ_ids[0]?.id || 0,
-            pos_categ_sequence: product.pos_categ_ids[0]?.sequence || 0,
-            group: line?.getCourse?.() || false,
-            combo_line_ids: line?.combo_line_ids,
-            combo_parent_uuid: line?.combo_parent_id?.uuid,
-            pack_lot_lines: line.pack_lot_ids?.map((l) => `${trackingStr} ${l.lot_name}`),
-        },
-    };
 };
 
 registry.category("pos_available_models").add(PosOrder.pythonModel, PosOrder);

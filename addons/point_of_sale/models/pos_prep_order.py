@@ -17,77 +17,40 @@ class PosPrepOrder(models.Model):
         return [('pos_order_id', 'in', [order['id'] for order in data['pos.order']])]
 
     @api.model
-    def _generate_line_key(self, line):
-        object_key = {
-            "product_id": line.product_id.id,
-            "combo_parent_id": line.combo_parent_id.id,
-            "combo_line_ids": sorted(line.combo_line_ids.ids),
-            "attribute_value_ids": sorted(line.attribute_value_ids.ids),
-            "note": line.note if hasattr(line, 'note') else "",
-            "customer_note": line.customer_note if hasattr(line, 'customer_note') else "",
-            "pack_lot_ids": sorted(line.pack_lot_ids.ids) if hasattr(line, 'pack_lot_ids') else [],
-        }
-        return json.dumps(object_key)
-
-    @api.model
     def update_last_order_change(self, order):
         """
         This method is use to create order changes for orders than was
         created from a self ordering device. Indeed, those orders
         are not created from the PoS itself, so no change is created.
         """
-        prep_lines_by_key = {}
         prep_order = False
 
-        for line in order.prep_order_ids.prep_line_ids:
-            key = self._generate_line_key(line.pos_order_line_id or line)
-
-            if not prep_lines_by_key.get(key):
-                prep_lines_by_key[key] = {
-                    'quantity': 0,
-                    'lines': [],
-                }
-
-            quantity = line.quantity - line.cancelled
-            prep_lines_by_key[key]['quantity'] += quantity
-            prep_lines_by_key[key]['lines'].append(line)
-
         for line in order.lines:
-            key = self._generate_line_key(line)
-            quantity = abs(line.qty)
-            remaining_qty = prep_lines_by_key.get(key, {}).get('quantity', 0)
+            prep_qty = sum(pl.quantity - pl.cancelled for pl in line.prep_line_ids)
+            quantity_diff = line.qty - prep_qty
 
-            if remaining_qty > 0:
-                deductable_qty = min(remaining_qty, quantity)
-                quantity -= deductable_qty
-                prep_lines_by_key[key]['quantity'] -= deductable_qty
-
-            if quantity == 0:
-                continue
-
-            if not prep_order:
-                prep_order = self.env['pos.prep.order'].create({
-                    'pos_order_id': order.id,
+            if quantity_diff > 0:
+                if not prep_order:
+                    prep_order = self.env['pos.prep.order'].create({
+                        'pos_order_id': order.id,
+                    })
+                self.env['pos.prep.line'].create({
+                    'quantity': quantity_diff,
+                    'prep_order_id': prep_order.id,
+                    'pos_order_line_id': line.id,
+                    'product_id': line.product_id.id,
+                    'attribute_value_ids': line.attribute_value_ids.ids,
                 })
+            elif quantity_diff < 0:
+                remaining = -quantity_diff
+                for prep_line in reversed(line.prep_line_ids):
+                    available = prep_line.quantity - prep_line.cancelled
+                    cancel = min(available, remaining)
+                    prep_line.cancelled += cancel
+                    remaining -= cancel
+                    if remaining <= 0:
+                        break
 
-            self.env['pos.prep.line'].create({
-                'quantity': line.qty,
-                'prep_order_id': prep_order.id,
-                'pos_order_line_id': line.id,
-            })
-
-        for key, prep_lines in prep_lines_by_key.items():
-            if prep_lines['quantity'] <= 0:
-                continue
-
-            for line in reversed(prep_lines['lines']):
-                cancellable_qty = line.quantity - line.cancelled
-                if cancellable_qty == 0:
-                    continue
-
-                deductable_qty = min(cancellable_qty, prep_lines['quantity'])
-                line.cancelled += deductable_qty
-                prep_lines['quantity'] -= deductable_qty
-
-                if prep_lines['quantity'] == 0:
-                    break
+        # Cancel all orphaned prep lines (no pos_order_line_id) - e.g. from deleted orderlines
+        for prep_line in order.prep_order_ids.prep_line_ids.filtered(lambda l: not l.pos_order_line_id):
+            prep_line.cancelled = prep_line.quantity

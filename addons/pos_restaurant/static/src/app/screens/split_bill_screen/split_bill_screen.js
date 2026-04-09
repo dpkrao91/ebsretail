@@ -129,6 +129,8 @@ export class SplitBillScreen extends Component {
         }
     }
 
+    async onSplitOrderSynced(_prepLinePairs) {}
+
     async createSplittedOrder() {
         const curOrderUuid = this.currentOrder.uuid;
         const originalOrder = this.pos.models["pos.order"].find((o) => o.uuid === curOrderUuid);
@@ -148,6 +150,7 @@ export class SplitBillScreen extends Component {
         const comboMap = new Map();
         const lineToDel = [];
         const newCourses = new Map();
+        const prepLinePairs = [];
         for (const line of originalOrder.lines) {
             if (this.qtyTracker[line.uuid]) {
                 let newCourse;
@@ -202,12 +205,27 @@ export class SplitBillScreen extends Component {
                     line.update({ qty: newQty });
                 }
                 if (prepOrder) {
-                    this.pos.handlePreparationHistory(
-                        line,
-                        newLine,
-                        this.qtyTracker[line.uuid],
-                        prepOrder
-                    );
+                    const prepLines = line.prep_line_ids;
+                    let toTransfer = this.qtyTracker[line.uuid];
+                    for (const prepLine of prepLines) {
+                        const preparedQty = prepLine.quantity - prepLine.cancelled;
+                        const transferredQty = Math.min(preparedQty, toTransfer);
+                        if (transferredQty > 0) {
+                            const newPrepLine = this.pos.models["pos.prep.line"].create({
+                                prep_order_id: prepOrder,
+                                pos_order_line_id: newLine,
+                                product_id: prepLine.product_id.id,
+                                quantity: transferredQty,
+                                attribute_value_ids: prepLine.attribute_value_ids,
+                            });
+                            prepLinePairs.push([prepLine.uuid, newPrepLine.uuid]);
+                            prepLine.quantity -= transferredQty;
+                            toTransfer -= transferredQty;
+                        }
+                        if (toTransfer === 0) {
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -217,6 +235,7 @@ export class SplitBillScreen extends Component {
         }
         await this.handleDiscountLines(originalOrder, newOrder);
         await this.pos.syncAllOrders({ orders: [originalOrder, newOrder] });
+        await this.onSplitOrderSynced(prepLinePairs);
         originalOrder.customer_count -= 1;
         originalOrder.setScreenData({ name: "ProductScreen" });
         this.pos.selectedOrderUuid = null;
