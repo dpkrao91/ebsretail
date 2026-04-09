@@ -543,6 +543,23 @@ export class ListRenderer extends Component {
             ];
         }
         for (const column of columns) {
+            if (column.type === "column_group") {
+                const hasEditable = column.fields.some(
+                    (f) => !this.isCellReadonly(f, this.editedRecord)
+                );
+                if (hasEditable) {
+                    const cell = this.tableRef.el.querySelector(
+                        `.o_selected_row td[name='${column.fields[0].name}']`
+                    );
+                    const toFocus = cell && getElementToFocus(cell, forward ? 0 : -1);
+                    if (toFocus && cell !== toFocus) {
+                        this.focus(toFocus);
+                        this.lastEditedCell = { column, record: this.editedRecord };
+                        break;
+                    }
+                }
+                continue;
+            }
             if (column.type !== "field") {
                 continue;
             }
@@ -985,8 +1002,10 @@ export class ListRenderer extends Component {
             const classNames = ["o_data_cell"];
             if (column.type === "button_group") {
                 classNames.push("o_list_button");
-            } else if (column.type === "field") {
+            } else if (column.type === "column_group" || column.type === "field") {
                 classNames.push("o_field_cell");
+            }
+            if (column.type === "field") {
                 if (column.attrs && column.attrs.class && this.canUseFormatter(column, record)) {
                     classNames.push(column.attrs.class);
                 }
@@ -1257,8 +1276,10 @@ export class ListRenderer extends Component {
             (this.isInlineEditable(record) && !hasSelection)
         ) {
             if (record.isInEdition && this.editedRecord === record) {
+                const cellName =
+                    column.type === "column_group" ? column.fields[0].name : column.name;
                 const cell = this.tableRef.el.querySelector(
-                    `.o_selected_row td[name='${column.name}']`
+                    `.o_selected_row td[name='${cellName}']`
                 );
                 if (cell && containsActiveElement(cell)) {
                     this.lastEditedCell = { column, record };
