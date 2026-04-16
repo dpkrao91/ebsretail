@@ -70,18 +70,18 @@ class JsonLd:
         """
         return self.values.get(self._normalize_key(key), default)
 
-    def set(self, kwargs) -> JsonLd:
+    def set(self, values) -> JsonLd:
         """Set properties on the schema.
         Properties are automatically converted from snake_case to camelCase.
         Args:
-            kwargs: Property name-value pairs
+            values: Property name-value pairs
         Returns:
             Self for method chaining
         Example:
             >>> product = JsonLd("Product")
             >>> product.set({"name": "Widget", "price": 29.99, "brand": "BrandName"})
         """
-        for raw_key, value in kwargs.items():
+        for raw_key, value in values.items():
             if value is None:
                 continue
             key = self._normalize_key(raw_key)
@@ -91,13 +91,13 @@ class JsonLd:
             self.values[key] = value
         return self
 
-    def add_nested(self, kwargs) -> JsonLd:
+    def add_nested(self, values) -> JsonLd:
         """Add nested schema builder(s).
         A single nested value is stored as-is; values are converted to a list
         only when multiple nested values exist for the same key. None values
         are ignored.
         Args:
-            kwargs: Property name to JsonLd (or list of them) mapping
+            values: Property name to JsonLd (or list of them) mapping
         Returns:
             Self for method chaining
         Example:
@@ -114,7 +114,7 @@ class JsonLd:
             >>> # Multiple nested items at once
             >>> product.add_nested({"offers": [offer1, offer2, offer3]})
         """
-        for raw_key, builder in kwargs.items():
+        for raw_key, builder in values.items():
             if builder is None:
                 continue
             key = self._normalize_key(raw_key)
