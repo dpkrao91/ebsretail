@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mysubscription.PlanBox">
+        <div class="col-md-5">
+
+            <div class="card p-3 border border-5 rounded-3 h-100">
+                <div class="d-flex justify-content-between mb-3">
+                    <h2 class="mb-0 text-primary" t-out="this.plan.title"/>
+                </div>
+
+                <t t-set="content" t-value="this.plan.content"/>
+                <div class="mb-2" t-out="content.subtitle"/>
+
+                <div class="mb-2 container flex-grow-1">
+                        <t t-foreach="content.addons" t-as="addon" t-key="addon.category">
+                            <div class="row">
+                                <div t-out="addon.category" class="col-4 text-nowrap pe-2"/>
+                                <div t-out="addon.apps" class="col-8 text-muted"/>
+                            </div>
+                        </t>
+                </div>
+
+                <hr class="my-2"/>
+
+                <div class="row mt-auto align-items-center">
+                    <div class="col-6">
+                        <div class="d-flex flex-column align-items-start">
+                            <div class="fw-bold fs-4">
+                                <h2 class="text-primary p-0 m-0 fw-bold" t-out="this.plan.price"/>
+                            </div>
+                            <div t-if="this.props.isEnterprise" class="text-muted">/user/month</div>
+                            <div t-else="" class="invisible">/user/month</div>
+                        </div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <t t-if="this.props.isEnterprise and this.dashboardState.hasSubscription">
+                            <a
+                                t-att-href="'https://accounts.odoo.com/my/home'"
+                                class="btn btn-primary px-4 py-2"
+                                target="_blank"
+                            >
+                                View
+                            </a>
+                        </t>
+                        <t t-elif="this.props.isEnterprise">
+                            <a
+                                t-att-href="'https://www.odoo.com/pricing'"
+                                class="btn btn-primary px-4 py-2"
+                                target="_blank"
+                            >
+                                Upgrade
+                            </a>
+                        </t>
+                        <t t-else="">
+                            <div class="btn px-4 py-2 invisible">
+                                Placeholder
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>
