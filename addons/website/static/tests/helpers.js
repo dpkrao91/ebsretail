@@ -31,11 +31,11 @@ export async function switchToEditMode(core) {
  * @param {string | string[]} snippetName
  * @param {Object} [options]
  */
-export async function startInteractionsWithSnippet(snippetName, options = {}) {
-    let html;
+export async function startInteractionsWithSnippet(snippetName, options = {}, withImgSrc = false) {
+    let html = "";
     const snippetNames = Array.isArray(snippetName) ? snippetName : [snippetName];
     for (const name of snippetNames) {
-        const el = await getStructureSnippet(name);
+        const el = await getStructureSnippet(name, withImgSrc);
         html += el.outerHTML;
     }
     return startInteractions(html, options);

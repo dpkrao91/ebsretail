@@ -13,6 +13,7 @@ import {
 import { advanceTime } from "@odoo/hoot-mock";
 
 import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { startInteractionsWithSnippet } from "../../helpers";
 
 setupInteractionWhiteList(["website.form", "website.post_link", "website.form.add_other_option"]);
 
@@ -32,78 +33,6 @@ function checkField(inputEl, isVisible, hasError) {
         ? expect(fieldEl).toHaveClass("o_has_error")
         : expect(fieldEl).not.toHaveClass("o_has_error");
 }
-
-const formTemplate = /* html */ `
-    <div id="wrapwrap">
-        <section class="s_website_form pt16 pb16" data-vcss="001" data-snippet="s_website_form" data-name="Form">
-            <div class="container-fluid">
-                <form action="/website/form/" method="post" enctype="multipart/form-data" class="o_mark_required" data-mark="*" data-pre-fill="true" data-model_name="mail.mail" data-success-mode="redirect" data-success-page="/contactus-thank-you">
-                    <div class="s_website_form_rows row s_col_no_bgcolor">
-                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required" data-type="char">
-                            <div class="row s_col_no_resize s_col_no_bgcolor">
-                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="obij2aulqyau">
-                                    <span class="s_website_form_label_content">Your Name</span>
-                                    <span class="s_website_form_mark"> *</span>
-                                </label>
-                                <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="name" required="1" data-fill-with="name" id="obij2aulqyau"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_model_required" data-type="email">
-                            <div class="row s_col_no_resize s_col_no_bgcolor">
-                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="oub62hlfgjwf">
-                                    <span class="s_website_form_label_content">Your Email</span>
-                                    <span class="s_website_form_mark"> *</span>
-                                </label>
-                                <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="email" name="email_from" required="" data-fill-with="email" id="oub62hlfgjwf"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_model_required s_website_form_field_hidden_if d-none" data-type="char" data-visibility-dependency="email_from" data-visibility-comparator="set">
-                            <div class="row s_col_no_resize s_col_no_bgcolor">
-                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="oqsf4m51acj">
-                                    <span class="s_website_form_label_content">Subject</span>
-                                    <span class="s_website_form_mark"> *</span>
-                                </label>
-                                <div class="col-sm">
-                                    <input class="form-control s_website_form_input o_translatable_attribute" type="text" name="subject" required="" id="oqsf4m51acj"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_custom s_website_form_required s_website_form_field_hidden_if d-none" data-type="text" data-visibility-dependency="subject" data-visibility-comparator="set">
-                            <div class="row s_col_no_resize s_col_no_bgcolor">
-                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px" for="oyeqnysxh10b">
-                                    <span class="s_website_form_label_content">Your Question</span>
-                                    <span class="s_website_form_mark"> *</span>
-                                </label>
-                                <div class="col-sm">
-                                    <textarea class="form-control s_website_form_input o_translatable_text" name="description" required="1" id="oyeqnysxh10b" rows="3"></textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div data-name="Field" class="s_website_form_field mb-3 col-12 s_website_form_dnone">
-                            <div class="row s_col_no_resize s_col_no_bgcolor">
-                                <label class="col-form-label col-sm-auto s_website_form_label" style="width: 200px">
-                                    <span class="s_website_form_label_content"/>
-                                </label>
-                                <div class="col-sm">
-                                    <input type="hidden" class="form-control s_website_form_input o_translatable_attribute" name="email_to" value="info@yourcompany.example.com"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mb-0 py-2 col-12 s_website_form_submit text-end s_website_form_no_submit_label" data-name="Submit Button">
-                            <div style="width: 200px;" class="s_website_form_label"></div>
-                            <span id="s_website_form_result"></span>
-                            <a href="#" role="button" class="btn btn-primary s_website_form_send">Submit</a>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </section>
-    </div>
-`;
 
 function createFileUploadForm(maxFiles = 1) {
     return `
@@ -261,7 +190,8 @@ const formTemplateWithRadioAndSelect = /* html */ `
 // TODO Split in distinct tests.
 
 test("form checks fields", async () => {
-    const { core } = await startInteractions(formTemplate);
+    const { core } = await startInteractionsWithSnippet("s_website_form");
+    await animationFrame();
     expect(core.interactions).toHaveLength(1);
     expect(queryOne("form input[name=name]")).toHaveValue("Mitchell Admin");
     expect(queryOne("form input[name=email_from]")).toHaveValue("");
@@ -271,7 +201,7 @@ test("form checks fields", async () => {
 });
 
 test("(name) form checks conditions and should focus the first invalid field on submit", async () => {
-    await startInteractions(formTemplate);
+    await startInteractionsWithSnippet("s_website_form");
     const nameEl = queryOne("input[name=name]");
 
     checkField(nameEl, true, false);
@@ -326,7 +256,7 @@ test("max file upload limit > 1", async () => {
 });
 
 test("(mail) form checks conditions", async () => {
-    await startInteractions(formTemplate);
+    await startInteractionsWithSnippet("s_website_form");
     const mailEl = queryOne("input[name=email_from]");
 
     checkField(mailEl, true, false);
@@ -361,7 +291,7 @@ test("(mail) form checks conditions", async () => {
 });
 
 test("(subject) form checks conditions", async () => {
-    await startInteractions(formTemplate);
+    await startInteractionsWithSnippet("s_website_form");
     const subjectEl = queryOne("input[name=subject]");
 
     checkField(subjectEl, false, false);
@@ -396,7 +326,7 @@ test("(subject) form checks conditions", async () => {
 });
 
 test("(question) form checks conditions", async () => {
-    await startInteractions(formTemplate);
+    await startInteractionsWithSnippet("s_website_form");
     const questionEl = queryOne("textarea[name=description]");
 
     checkField(questionEl, false, false);
@@ -431,7 +361,7 @@ test("(question) form checks conditions", async () => {
 });
 
 test("(rpc) form checks conditions", async () => {
-    await startInteractions(formTemplate);
+    await startInteractionsWithSnippet("s_website_form");
 
     // Fill mail
     await click("input[name=email_from]");
@@ -461,7 +391,7 @@ test("(rpc) form checks conditions", async () => {
 });
 
 test("form submit result cleaned but not removed on stop", async () => {
-    const { core } = await startInteractions(formTemplate);
+    const { core } = await startInteractionsWithSnippet("s_website_form");
     expect(core.interactions).toHaveLength(1);
     expect(queryOne("#s_website_form_result").children.length).toEqual(0);
     await click("a.s_website_form_send");
