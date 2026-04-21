@@ -3714,3 +3714,7 @@ class AccountMoveLine(models.Model):
     def _get_discount_lines(self):
         ''' Return the discount move lines associated with the move line.'''
         return self.filtered(lambda line: line.display_type == 'discount')
+
+    def _is_global_discount_line(self):
+        self.ensure_one()
+        return self in self._get_discount_lines()
