@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.DiscussAvatar">
+<<<<<<< fb12eab25d61cb1c62650ef87066253bd691a6b2
         <svg t-att-width="this.props.size" t-att-height="this.props.size" viewBox="0 0 32 32" class="overflow-visible" t-att-class="this.props.className">
             <mask t-att-id="this.uniqueId" width="1000" height="1000">
+||||||| 7cf8f622a08ad664604afe0c8f30950a37f21ff9
+        <svg t-att-width="props.size" t-att-height="props.size" viewBox="0 0 32 32" class="overflow-visible" t-att-class="props.className">
+            <mask t-att-id="uniqueId" width="1000" height="1000">
+=======
+        <svg t-att-width="props.size" t-att-height="props.size" viewBox="0 0 32 32" class="o-mail-DiscussAvatar overflow-visible" t-attf-class="{{ props.className }}" t-att-class="{ 'o-isBrowserSafari': isBrowserSafari() }">
+            <mask t-att-id="uniqueId" width="1000" height="1000">
+>>>>>>> 32f932698b05a334f2a70af56eece4642c1632f3
                 <rect x="0" y="0" height="100%" width="100%" fill="white"/>
                 <rect t-if="this.showIcon" color="black" x="0" y="0" t-att-width="this.isTyping ? 24 : 16" t-att-height="this.isTyping ? 15 : 16" rx="8" ry="8" t-att-transform="'translate(' + (this.isTyping ? 14 : 19) + ', 19) ' + (this.props.iconExtraTransform ?? '')"/>
             </mask>
