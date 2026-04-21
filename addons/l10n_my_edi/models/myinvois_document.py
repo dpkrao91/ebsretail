@@ -11,7 +11,7 @@ from dateutil.relativedelta import relativedelta
 from lxml import etree
 
 from odoo import SUPERUSER_ID, api, fields, models, modules
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import config, date_utils, split_every
 from odoo.tools.image import image_data_uri
@@ -362,6 +362,7 @@ class MyInvoisDocument(models.Model):
         If the document already as a file, the previous file's name is updated to include an (old) tag to avoid confusion in the attachment list.
         """
         new_documents_data = []
+        errored_doc_messages = {}
         for document in self:
             if document.myinvois_file_id:
                 document.myinvois_file_id.write({
@@ -380,7 +381,14 @@ class MyInvoisDocument(models.Model):
                         ),
                     )
                     continue
-                raise UserError(document.env._("Error when generating the documents' files:\n\n- %(errors)s", errors='\n- '.join(errors)))
+                document._myinvois_log_message(
+                    message=document.env['account.move.send']._format_error_html({
+                        'error_title': document.env._("Error when generating the file."),
+                        'errors': list(errors),
+                    })
+                )
+                errored_doc_messages[document.id] = list(errors)
+                continue
 
             new_documents_data.append({
                 "name": f'{document.name.replace("/", "_")}_myinvois.xml' if document.name != "/" else "myinvois.xml",
@@ -390,6 +398,30 @@ class MyInvoisDocument(models.Model):
                 "res_id": document.id,
                 "res_field": "myinvois_file",
             })
+
+        errored_docs = self.env['myinvois.document'].browse(errored_doc_messages)
+        if errored_docs and allow_raising:
+            if self._can_commit():
+                # We need to commit here to make sure the messages are posted before raising the error,
+                # otherwise the user won't see any messages in the chatter at all.
+                self.env.cr.commit()
+            if len(self) == 1:
+                raise UserError(self.env['account.move.send']._format_error_text({
+                    'error_title': self.env._("Error when generating the file."),
+                    'errors': errored_doc_messages[errored_docs.id],
+                }))
+            errored_invoices = errored_docs.invoice_ids
+            raise RedirectWarning(
+                message=self.env._(
+                    "You selected %(total)s invoices for submission.\n\n"
+                    "%(count)s invoices contain incomplete details or incorrect formatting required for LHDN e-Invoicing.\n\n"
+                    "Please click \"View Invoices\" below to review and update the information for these specific invoices.",
+                    total=len(self),
+                    count=len(errored_docs),
+                ),
+                action=errored_invoices._get_records_action(name=self.env._("Invoices Requiring Attention")),
+                button_text=self.env._("View Invoices"),
+            )
 
         self.env["ir.attachment"].with_user(SUPERUSER_ID).create(new_documents_data)
         self.invalidate_recordset(fnames=['myinvois_file_id', 'myinvois_file'])
