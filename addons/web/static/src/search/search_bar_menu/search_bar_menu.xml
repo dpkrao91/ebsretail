@@ -153,8 +153,23 @@
                             onSelected="() => this.onFavoriteSelected(item.id)"
         >
             <span class="d-flex p-0 align-items-center justify-content-between">
+<<<<<<< f5d2a18c159a9e3ac39d99a57275387fa3dc23f3
                 <span t-esc="item.description" t-att-title="item.description.length > 15 ? item.description : ''" class="text-truncate flex-grow-1"/>
                 <i class="ms-1 fa fa-pencil"
+||||||| fdb49c69f05793230bd63a60d44f1f47473ea1c0
+                <span t-esc="item.description" t-att-title="item.description.length > 15 ? item.description : ''" class="text-truncate flex-grow-1"/>
+                <i class="ms-1 fa fa-pencil d-none"
+=======
+                <t t-set="invalidTooltip">Disabled due to invalid configuration</t>
+                <span
+                    t-esc="item.description"
+                    t-att-title="item.description.length > 15 ? item.description : ''"
+                    class="text-truncate flex-grow-1"
+                    t-att-class="item.isInvalid ? 'text-muted' : ''"
+                    t-att-data-tooltip="item.isInvalid and invalidTooltip"
+                />
+                <i class="ms-1 fa fa-pencil d-none"
+>>>>>>> 971587f5228813c4fb193699a5983e6730a018e8
                     title="Edit favorite"
                     t-on-click.stop="() => this.editFavorite(item.id)"
                 />
