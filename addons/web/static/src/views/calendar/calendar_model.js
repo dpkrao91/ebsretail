@@ -100,6 +100,8 @@ export class CalendarModel extends Model {
         return this.meta.canCreate;
     }
     get canDelete() {
+        console.log("what is the meta");
+        console.log(this.meta);
         return this.meta.canDelete;
     }
     get canEdit() {

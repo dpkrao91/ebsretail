@@ -8,6 +8,17 @@ export class CalendarFormController extends FormController {
         this.actionService = useService("action");
     }
 
+//    getStaticActionMenuItems() {
+//        const staticActionMenuItems = super.getStaticActionMenuItems(...arguments);
+//        staticActionMenuItems.archive.callback = this.archiveRecord;
+//        return staticActionMenuItems;
+//    }
+//
+//    archiveRecord() {
+//        console.log("this is the archive record method");
+//        console.log(this.model.root);
+//    }
+
     /**
      * @override
      */

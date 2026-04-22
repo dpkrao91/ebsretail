@@ -49,6 +49,8 @@ export class CalendarCommonPopover extends Component {
         return this.props.model.canEdit;
     }
     get isEventDeletable() {
+        console.log("is the event deletable");
+        console.log(this.props.model.canDelete);
         return this.props.model.canDelete;
     }
     get isEventViewable() {

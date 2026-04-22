@@ -78,7 +78,7 @@
         </t>
         <t t-if="this.isEventDeletable">
             <a href="#" class="btn btn-danger o_cw_popover_delete" t-on-click="this.onDeleteEvent">
-                Delete
+                Delete I am looking for
             </a>
         </t>
     </t>

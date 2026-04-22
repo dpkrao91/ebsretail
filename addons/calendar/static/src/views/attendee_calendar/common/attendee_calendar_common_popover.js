@@ -77,7 +77,7 @@ export class AttendeeCalendarCommonPopover extends CalendarCommonPopover {
     }
 
     get isEventArchivable() {
-        return false;
+        return true;
     }
 
     async onClickOpenRecord() {
@@ -91,7 +91,8 @@ export class AttendeeCalendarCommonPopover extends CalendarCommonPopover {
      * @override
      */
     get isEventDeletable() {
-        return super.isEventDeletable && this.isEventEditable && !this.isEventArchivable;
+        console.log(this.props.record.rawRecord.user_can_edit)
+        return super.isEventDeletable && this.isEventEditable;
     }
 
     /**
