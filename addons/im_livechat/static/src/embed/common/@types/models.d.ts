@@ -18,6 +18,6 @@ declare module "models" {
     }
     export interface Thread {
         _prevComposerDisabled: boolean;
-        readyToSwapDeferred: Deferred;
+        readyToSwapPromWithResolvers: PromiseWithResolvers<void>;
     }
 }

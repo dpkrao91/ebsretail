@@ -1,7 +1,6 @@
 import { reactive } from "@web/owl2/utils";
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { Deferred } from "@web/core/utils/concurrency";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { EventBus } from "@odoo/owl";
@@ -44,7 +43,8 @@ export const busService = {
         const subscribeFnToWrapper = new Map();
         let backOnlineTimeout;
         const startedAt = luxon.DateTime.now().set({ milliseconds: 0 });
-        let connectionInitializedDeferred;
+        /** @type {?PromiseWithResolvers<void>} */
+        let connectionInitializedPromWithResolvers = null;
 
         /**
          * Handle messages received from the shared worker and fires an
@@ -86,7 +86,7 @@ export const busService = {
                     break;
                 }
                 case "BUS:INITIALIZED": {
-                    connectionInitializedDeferred.resolve();
+                    connectionInitializedPromWithResolvers.resolve();
                     break;
                 }
                 case "BUS:WORKER_STATE_UPDATED":
@@ -127,8 +127,8 @@ export const busService = {
          * Start the "bus_service" workerService.
          */
         async function ensureWorkerStarted() {
-            if (!connectionInitializedDeferred) {
-                connectionInitializedDeferred = new Deferred();
+            if (!connectionInitializedPromWithResolvers) {
+                connectionInitializedPromWithResolvers = Promise.withResolvers();
                 let uid = Array.isArray(session.user_id) ? session.user_id[0] : user.userId;
                 if (!uid && uid !== undefined) {
                     uid = false;
@@ -147,7 +147,7 @@ export const busService = {
                     startTs: startedAt.valueOf(),
                 });
             }
-            await connectionInitializedDeferred;
+            await connectionInitializedPromWithResolvers.promise;
         }
 
         browser.addEventListener("pagehide", ({ persisted }) => {

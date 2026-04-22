@@ -1,6 +1,5 @@
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
-import { Deferred } from "@web/core/utils/concurrency";
 import { session } from "@web/session";
 
 export const WORKER_STATE = Object.freeze({
@@ -16,7 +15,7 @@ export class WorkerService {
         this.worker = null;
         this.isUsingSharedWorker = Boolean(browser.SharedWorker);
         this._state = WORKER_STATE.UNINITIALIZED;
-        this.connectionInitializedDeferred = new Deferred();
+        this.connectionInitializedPromWithResolvers = Promise.withResolvers();
     }
 
     startWorker() {
@@ -38,7 +37,7 @@ export class WorkerService {
         this._registerHandler((ev) => {
             if (ev.data.type === "BASE:INITIALIZED") {
                 this._state = WORKER_STATE.INITIALIZED;
-                this.connectionInitializedDeferred.resolve();
+                this.connectionInitializedPromWithResolvers.resolve();
             }
         });
         if (this.isUsingSharedWorker) {
@@ -51,7 +50,7 @@ export class WorkerService {
         if (this._state === WORKER_STATE.UNINITIALIZED) {
             this.startWorker();
         }
-        await this.connectionInitializedDeferred;
+        await this.connectionInitializedPromWithResolvers.promise;
     }
 
     onInitError(e) {
@@ -63,7 +62,7 @@ export class WorkerService {
             this.startWorker();
         } else if (this._state === WORKER_STATE.INITIALIZING) {
             this._state = WORKER_STATE.FAILED;
-            this.connectionInitializedDeferred.resolve();
+            this.connectionInitializedPromWithResolvers.resolve();
             console.warn("Worker service failed to initialize: ", e);
         }
     }
@@ -98,7 +97,7 @@ export class WorkerService {
         if (this._state === WORKER_STATE.UNINITIALIZED) {
             return;
         }
-        await this.connectionInitializedDeferred;
+        await this.connectionInitializedPromWithResolvers.promise;
         if (this._state === WORKER_STATE.FAILED) {
             console.warn("Worker service failed to initialize, cannot send message.");
         }
@@ -114,7 +113,7 @@ export class WorkerService {
         if (this._state === WORKER_STATE.UNINITIALIZED) {
             this.startWorker();
         }
-        await this.connectionInitializedDeferred;
+        await this.connectionInitializedPromWithResolvers.promise;
         if (this._state === WORKER_STATE.FAILED) {
             console.warn("Worker service failed to initialize, cannot register handler.");
         }

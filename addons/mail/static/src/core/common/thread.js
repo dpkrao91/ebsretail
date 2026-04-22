@@ -18,7 +18,6 @@ import { browser } from "@web/core/browser/browser";
 
 import { _t } from "@web/core/l10n/translation";
 import { Transition } from "@web/core/transition";
-import { Deferred } from "@web/core/utils/concurrency";
 import { useBus, useRefListener, useService } from "@web/core/utils/hooks";
 import { escape } from "@web/core/utils/strings";
 
@@ -55,8 +54,10 @@ export class Thread extends Component {
     };
     static template = "mail.Thread";
 
-    /** @type {Deferred} */
-    smoothScrollingDeferred;
+    /** @type {?Promise<void>} */
+    smoothScrollingPromise;
+    /** @type {?PromiseWithResolvers<void>} */
+    smoothScrollingResolvers;
     /** @type {number} */
     smoothScrollingTimeout;
     isSmoothScrolling = false;
@@ -113,7 +114,7 @@ export class Thread extends Component {
             async () => {
                 await Promise.all([
                     this.messageHighlight?.scrollPromise,
-                    this.smoothScrollingDeferred,
+                    this.smoothScrollingPromise,
                 ]);
                 if (this.loadOlderState.isVisible) {
                     toRaw(this.props.thread).fetchMoreMessages({
@@ -128,7 +129,7 @@ export class Thread extends Component {
             async () => {
                 await Promise.all([
                     this.messageHighlight?.scrollPromise,
-                    this.smoothScrollingDeferred,
+                    this.smoothScrollingPromise,
                 ]);
                 if (this.loadNewerState.isVisible) {
                     toRaw(this.props.thread).fetchMoreMessages({
@@ -669,8 +670,7 @@ export class Thread extends Component {
         const el = this.messageRefs.get(this.messageHighlight.highlightedMessageId)?.el;
         if (el) {
             this.scrollingToHighlight = true;
-
-            await this.messageHighlight.startupDeferred;
+            await this.messageHighlight.startupDeferred?.promise;
             this.messageHighlight
                 .scrollTo(el.querySelector(".o-mail-Message-jumpTarget"))
                 .then(() => (this.scrollingToHighlight = false));
@@ -697,10 +697,12 @@ export class Thread extends Component {
         if (smooth) {
             clearTimeout(this.smoothScrollingTimeout);
             this.isSmoothScrolling = true;
-            this.smoothScrollingDeferred = new Deferred();
+            this.smoothScrollingResolvers = Promise.withResolvers();
+            this.smoothScrollingPromise = this.smoothScrollingResolvers.promise;
             const onSmoothScrollingEnd = () => {
-                this.smoothScrollingDeferred.resolve();
-                this.smoothScrollingDeferred = undefined;
+                this.smoothScrollingResolvers?.resolve();
+                this.smoothScrollingPromise = null;
+                this.smoothScrollingResolvers = null;
                 this.isSmoothScrolling = false;
             };
             if ("onscrollend" in window) {

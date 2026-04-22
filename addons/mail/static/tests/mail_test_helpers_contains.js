@@ -2,7 +2,7 @@
 
 import { __debug__, after, afterEach, expect, getFixture } from "@odoo/hoot";
 import { queryAll, queryFirst } from "@odoo/hoot-dom";
-import { Deferred, animationFrame, tick } from "@odoo/hoot-mock";
+import { animationFrame, tick } from "@odoo/hoot-mock";
 import { isMacOS } from "@web/core/browser/feature_detection";
 import { isVisible } from "@web/core/utils/ui";
 
@@ -620,11 +620,11 @@ class Contains {
      *
      * Success or failure messages will be logged with HOOT as well.
      *
-     * @returns {Promise}
+     * @returns {Promise<void>}
      */
     run() {
         this.done = false;
-        this.def = new Deferred();
+        this.def = Promise.withResolvers();
         this.scrollListeners = new Set();
         this.onBlur = () => this.runOnce("after blur");
         this.onChange = () => this.runOnce("after change");
@@ -657,7 +657,7 @@ class Contains {
                 }
             });
         }
-        return this.def;
+        return this.def.promise;
     }
 
     /**
