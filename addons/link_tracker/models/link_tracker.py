@@ -59,7 +59,8 @@ class LinkTracker(models.Model):
         if operator not in ('=', '!=', 'like', 'ilike', '=like', '=ilike', 'not like',
             'not ilike', 'not =like', 'not =ilike'):
             return NotImplemented
-        link_tracker_code = re.sub(r"\b(" + f'{self.get_base_url()}|/r/|/' + r")\b", "", value)
+        value = value.replace(self.get_base_url(), '')
+        link_tracker_code = value.replace(r'/r/', '')
 
         return [('link_code_ids.code', operator, link_tracker_code)]
 
