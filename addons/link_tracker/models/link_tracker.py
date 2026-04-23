@@ -2,6 +2,7 @@
 
 import logging
 import random
+import re
 import string
 
 from werkzeug import urls
@@ -53,19 +54,15 @@ class LinkTracker(models.Model):
     source_id = fields.Many2one(ondelete='set null')
 
     def _search_short_url(self, operator, value):
-        if operator in ('like', 'ilike', 'not like', 'not ilike'):
-            operator = SQL(operator)
-        else:
+        """Remove the base url and the `/r/` from the given value, and only search for link trackers
+        that have a code that matches the entered value.
+        """
+        if operator not in ('=', '!=', 'like', 'ilike', '=like', '=ilike', 'not like',
+            'not ilike', 'not =like', 'not =ilike'):
             return NotImplemented
+        link_tracker_code = re.sub(r"\b(" + f'{self.get_base_url()}|/r/|/' + r")\b", "", value)
 
-        query = value if isinstance(value, str) else ''
-        base_url = self.env['link.tracker'].get_base_url()
-
-        return [('id', 'in', SQL("""
-            SELECT link_tracker.id FROM link_tracker
-            JOIN link_tracker_code ON link_tracker_code.link_id = link_tracker.id
-            WHERE (%s || '/r/' || link_tracker_code.code) %s %s
-            """, base_url, operator, f'%{query}%'))]
+        return [('link_code_ids.code', operator, link_tracker_code)]
 
     @api.depends("url")
     def _compute_absolute_url(self):
