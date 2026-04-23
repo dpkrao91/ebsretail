@@ -59,11 +59,13 @@
             ('remove', 'spreadsheet/static/src/public_readonly_app/**/*.scss'),
             ('remove', 'spreadsheet/static/src/print_assets/**/*'),
         ],
+        'web.assets_unit_tests_setup': [
+            ('include', 'spreadsheet.public_spreadsheet'),
+            ('include', 'spreadsheet.o_spreadsheet'),
+        ],
         'web.assets_unit_tests': [
             'spreadsheet/static/tests/**/*',
             # ('remove', 'spreadsheet/static/tests/public_spreadsheet/**/*'),
-            ('include', 'spreadsheet.public_spreadsheet'),
-            ('include', 'spreadsheet.o_spreadsheet'),
             'spreadsheet/static/src/public_readonly_app/**/*.xml',
             'spreadsheet/static/src/public_readonly_app/**/*.js',
             # ('remove', 'spreadsheet/static/src/public_readonly_app/main.js'),
