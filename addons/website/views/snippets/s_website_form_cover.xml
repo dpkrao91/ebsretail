@@ -2,7 +2,7 @@
 <odoo>
 
 <template id="s_website_form_cover" name="Form Cover">
-    <section class="s_website_form_cover" data-snippet="s_website_form_cover">
+    <section class="s_website_form_cover pt80 pb80">
         <div class="container-fluid">
             <div class="row s_nb_column_fixed">
                 <div class="col-lg-6 oe_img_bg o_bg_img_center o_not_editable pt128 pb128" style="background-image: url('/web/image/website.s_website_form_cover_default_image');"/>
