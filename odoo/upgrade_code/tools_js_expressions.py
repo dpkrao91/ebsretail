@@ -672,6 +672,8 @@ class TemplateCompiler:
 
     def fix_rendering_context(self, root: etree._ElementTree):
         template_nodes = root.xpath("descendant-or-self::*[@t-name] | descendant-or-self::*[@t-inherit]")
+        # Filter out t-name used for positioning inside xpath
+        template_nodes = [n for n in template_nodes if not ("position" in n.attrib and "t-inherit" not in n.attrib)]
         if template_nodes:
             for template in template_nodes:
                 self.current_template = self._get_template_name(template)
@@ -2385,6 +2387,51 @@ test_vars = [
         <attribute name="t-on-dragenter.prevent">this.kanbanDragEnter</attribute>
     </xpath>
 </t>
+        """,
+    },
+    {
+        "name": "t t-name with position",
+        "all_vars": {"sale_management.ListRenderer.RecordRow": {'record'}},
+        "outside_vars": defaultdict(set),
+        "content": """
+            <templates>
+                <t
+                    t-name="sale_management.ListRenderer.RecordRow"
+                    t-inherit="account.SectionAndNoteListRenderer.RecordRow"
+                    t-inherit-mode="primary"
+                >
+                    <t t-name="composition_button" position="after">
+                        <DropdownItem
+                            onSelected="() => this.toggleIsOptional(this.record)"
+                            attrs="{ 'class': this.disableOptionalButton(this.record) ? 'disabled' : '' }"
+                        >
+                            <i class="me-1 fa fa-fw fa-dot-circle-o"/>
+                            <span t-if="record.data.is_optional">Unset Optional</span>
+                            <span t-else="">Set Optional</span>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </templates>
+        """,
+        "expected": """
+            <templates>
+                <t
+                    t-name="sale_management.ListRenderer.RecordRow"
+                    t-inherit="account.SectionAndNoteListRenderer.RecordRow"
+                    t-inherit-mode="primary"
+                >
+                    <t t-name="composition_button" position="after">
+                        <DropdownItem
+                            onSelected="() => this.toggleIsOptional(this.record)"
+                            attrs="{ 'class': this.disableOptionalButton(this.record) ? 'disabled' : '' }"
+                        >
+                            <i class="me-1 fa fa-fw fa-dot-circle-o"/>
+                            <span t-if="record.data.is_optional">Unset Optional</span>
+                            <span t-else="">Set Optional</span>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </templates>
         """,
     },
 ]
