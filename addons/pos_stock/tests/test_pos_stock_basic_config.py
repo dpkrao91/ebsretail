@@ -217,7 +217,7 @@ class TestPoSStockBasicConfig(TestPoSBasicConfig, TestPosStockCommon):
 
         def _after_closing_cb():
             # check state of orders after validating the session.
-            uninvoiced_orders = self.pos_session.order_ids.filtered(lambda order: not order.is_invoiced)
+            uninvoiced_orders = self.pos_session.order_ids.filtered(lambda order: not order.is_singly_invoiced)
             self.assertTrue(
                 all([order.state == 'done' for order in uninvoiced_orders]),  # noqa: C419
                 msg="State should be 'done' for uninvoiced orders after validating the session."
