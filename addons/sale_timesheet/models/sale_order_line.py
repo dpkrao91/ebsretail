@@ -177,7 +177,13 @@ class SaleOrderLine(models.Model):
         for line in lines_by_timesheet:
             qty_to_invoice = mapping.get(line.id, 0.0)
             if qty_to_invoice:
-                unit_amount = sum(line.timesheet_ids.filtered(lambda ts: start_date <= ts.date <= end_date and not ts.timesheet_invoice_id).mapped('unit_amount'))
+                unit_amount = sum(
+                    line.timesheet_ids.filtered(
+                        lambda ts: (
+                            not (start_date and end_date) or start_date <= ts.date <= end_date)
+                            and not ts.timesheet_invoice_id
+                    ).mapped('unit_amount')
+                )
                 units_to_invoice = uom_hour._compute_quantity(unit_amount, line.product_uom, rounding_method='HALF-UP', raise_if_failure=False)
                 line.qty_to_invoice = units_to_invoice
             else:
