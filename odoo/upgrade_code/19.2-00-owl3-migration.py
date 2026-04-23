@@ -900,6 +900,7 @@ MISC_WHITELIST = {
     "planning.PlanningCalendarCommonPopover.body": {'slot'},  # dynamic t-calls from loops
     "pos_event.QuestionInputs": {'questions', 'stateObject'},  # Var above t-call
     "pos_restaurant.floor_screen_element": {'element'},  # for each + t-call
+    "pos_restaurant_appointment.PosResAppointmentListRenderer.Rows": {'list'},  # Nested t-inherit
     "product_matrix.matrix": {'format'},  # Var passed via t-set above t-call
     "product_matrix.extra_price": {'format'},  # nested t-call
     "project.NotebookTaskListRenderer.Rows": {'list'},  # dynamic t-call
