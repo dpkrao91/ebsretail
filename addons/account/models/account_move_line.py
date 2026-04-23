@@ -688,7 +688,7 @@ class AccountMoveLine(models.Model):
     @api.depends('currency_rate', 'balance')
     def _compute_amount_currency(self):
         for line in self:
-            if line.amount_currency is False:
+            if not line.amount_currency:
                 line.amount_currency = line.currency_id.round(line.balance * line.currency_rate)
             if line.currency_id == line.company_id.currency_id and not line.move_id.is_invoice(True):
                 line.amount_currency = line.balance

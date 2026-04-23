@@ -78,3 +78,21 @@ class TestPosCashDifferenceTax(TestPointOfSaleCommon):
             {'balance': 8.0, 'account_id': self.loss_account.id},
             {'balance': 2.0, 'account_id': tax_account.id},
         ])
+
+    def test_included_tax_on_counterpart_multi_currency(self):
+        foreign_currency = self.setup_other_currency('EUR')  # default rate 2.0 vs company
+        self.cash_journal.currency_id = foreign_currency
+        self.profit_account.tax_ids = [Command.set(self.tax_included.ids)]
+        self.session._post_statement_difference(10)
+        st_line = self.env['account.bank.statement.line'].search(
+            [('pos_session_id', '=', self.session.id)], order='id desc', limit=1)
+        tax_account = self.tax_included.invoice_repartition_line_ids.filtered(
+            lambda r: r.repartition_type == 'tax').account_id
+        self.assertRecordValues(st_line.move_id.line_ids, [
+            {'amount_currency': 10.0, 'balance': 5.0, 'currency_id': foreign_currency.id,
+             'account_id': self.cash_journal.default_account_id.id},
+            {'amount_currency': -8.0, 'balance': -4.0, 'currency_id': foreign_currency.id,
+             'account_id': self.profit_account.id},
+            {'amount_currency': -2.0, 'balance': -1.0, 'currency_id': foreign_currency.id,
+             'account_id': tax_account.id},
+        ])
