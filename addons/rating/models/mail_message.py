@@ -69,3 +69,7 @@ class MailMessage(models.Model):
 
     def _is_empty(self):
         return super()._is_empty() and not self.rating_id
+
+    @api.model
+    def _get_non_empty_share_domain(self):
+        return super()._get_non_empty_share_domain() | Domain("rating_value", "!=", False)

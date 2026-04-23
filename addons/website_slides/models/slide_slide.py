@@ -12,6 +12,7 @@ from werkzeug import urls
 
 from odoo import api, fields, models, _
 from odoo.exceptions import RedirectWarning, UserError, AccessError
+from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import BinaryBytes, html2plaintext, sql
 from odoo.tools.pdf import PdfFileReader
@@ -237,10 +238,17 @@ class SlideSlide(models.Model):
         for slide in self:
             slide.questions_count = len(slide.question_ids)
 
-    @api.depends('website_message_ids.res_id', 'website_message_ids.model', 'website_message_ids.message_type')
+    @api.depends("message_ids.res_id", "message_ids.model", "message_ids.message_type")
     def _compute_comments_count(self):
+        count_by_slide = dict(
+            self.env["mail.message"]._read_group(
+                self._get_comments_domain(),
+                groupby=["res_id"],
+                aggregates=["__count"],
+            )
+        )
         for slide in self:
-            slide.comments_count = len(slide.website_message_ids)
+            slide.comments_count = count_by_slide.get(slide.id, 0)
 
     @api.depends('slide_views', 'public_views')
     def _compute_total(self):
@@ -1325,3 +1333,11 @@ class SlideSlide(models.Model):
 
     def _mail_get_partner_fields(self, introspect_fields=False):
         return []
+
+    def _get_comments_domain(self):
+        return (
+            Domain([("model", "=", self._name), ("res_id", "in", self.ids)])
+            & self.env["mail.message"]._get_share_domain()
+            & self.env["mail.message"]._get_non_empty_share_domain()
+            & self._get_message_share_domain()
+        )

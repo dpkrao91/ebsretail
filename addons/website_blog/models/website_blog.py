@@ -5,6 +5,7 @@ from datetime import datetime
 import random
 
 from odoo import api, models, fields, _
+from odoo.fields import Domain
 from odoo.addons.website.tools import text_from_html
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.translate import html_translate
@@ -170,8 +171,6 @@ class BlogPost(models.Model):
     teaser = fields.Text('Teaser', compute='_compute_teaser', inverse='_set_teaser', translate=True)
     teaser_manual = fields.Text(string='Teaser Content', translate=True)
 
-    website_message_ids = fields.One2many(domain=lambda self: [('model', '=', self._name), ('message_type', '=', 'comment')])
-
     # creation / update stuff
     create_date = fields.Datetime('Created on', readonly=True)
     create_uid = fields.Many2one('res.users', 'Created by', readonly=True)
@@ -331,3 +330,7 @@ class BlogPost(models.Model):
             data['tag_ids'] = post.tag_ids.read(['name'])
             data['image_url'] = post._get_image_url()
         return results_data
+
+    @api.model
+    def _get_message_share_domain(self):
+        return Domain("message_type", "=", "comment")

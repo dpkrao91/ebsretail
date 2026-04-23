@@ -5277,3 +5277,15 @@ class MailThread(models.AbstractModel):
         ).has_access(mode):
             return thread
         return self.browse()
+
+    @api.model
+    def _get_message_share_domain(self):
+        """
+        Return the domain of messages visible in a shared context.
+        Override this method to customize visibility for specific models.
+        """
+        return Domain(
+            "message_type",
+            "in",
+            ["auto_comment", "comment", "email", "email_outgoing", "out_of_office"],
+        )
