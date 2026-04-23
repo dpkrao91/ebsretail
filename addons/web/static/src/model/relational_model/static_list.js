@@ -579,6 +579,7 @@ export class StaticList extends DataPoint {
         // For performance reasons, we accumulate removed ids (commands DELETE and UNLINK), and at
         // the end, we filter once this.records and this._currentIds to remove them.
         const removedIds = {};
+        const currentIdsSet = new Set(this._currentIds);
         const recordsToLoad = [];
         let nextRecords = [...this.records];
         let nextCurrentIds = [...this.currentIds];
@@ -680,7 +681,13 @@ export class StaticList extends DataPoint {
                     } else {
                         record = this._createRecordDatapoint({ ...command[2], id: command[1] });
                     }
+<<<<<<< 7af533b1022b45e38679813a853a0492b4ac601d
                     if (nextCurrentIds.includes(record.resId) && !removedIds[record.resId]) {
+||||||| 8bff78853f6ab8dc2cc951c03bb30181c0745834
+                    if (this._currentIds.includes(record.resId) && !removedIds[record.resId]) {
+=======
+                    if (currentIdsSet.has(record.resId) && !removedIds[record.resId]) {
+>>>>>>> 3e9cc6e3c300bd76fd49a3b03ce61cbb5159e5b2
                         break;
                     }
                     if (!this.limit || nextRecords.length < this.limit || canAddOverLimit) {
@@ -692,7 +699,14 @@ export class StaticList extends DataPoint {
                             nextTmpIncreaseLimit = nextRecords.length - this.limit;
                         }
                     }
+<<<<<<< 7af533b1022b45e38679813a853a0492b4ac601d
                     nextCurrentIds.push(record.resId);
+||||||| 8bff78853f6ab8dc2cc951c03bb30181c0745834
+                    this._currentIds.push(record.resId);
+=======
+                    this._currentIds.push(record.resId);
+                    currentIdsSet.add(record.resId);
+>>>>>>> 3e9cc6e3c300bd76fd49a3b03ce61cbb5159e5b2
                     addOwnCommand([command[0], command[1]]);
                     break;
                 }
