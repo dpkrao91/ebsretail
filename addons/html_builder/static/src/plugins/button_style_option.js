@@ -45,13 +45,17 @@ export class ButtonStyleOption extends BaseOptionComponent {
     setup() {
         super.setup();
         this.state = useDomState(async (el) => {
-            const buttonType = getButtonType(el);
+            const currentButtonType = getButtonType(el);
             const buttonStyles = await this.getButtonStyles(el);
+            const hasAlpha = this.getHasAlpha(buttonStyles);
             const state = {
-                buttonStyles: buttonStyles,
+                buttonStyles,
                 buttonCombinationClass: this.findColorCombination(el),
-                currentButtonType: buttonType,
-                currentButtonTypeData: this.buttonTypesData.find((btn) => btn.type == buttonType),
+                currentButtonType,
+                currentButtonTypeData: this.buttonTypesData.find(
+                    (btn) => btn.type == currentButtonType
+                ),
+                hasAlpha,
             };
             return state;
         });
@@ -74,6 +78,7 @@ export class ButtonStyleOption extends BaseOptionComponent {
         };
         const previewVariables = [
             "background-color",
+            "background-image",
             "border",
             "border-radius",
             "color",
@@ -109,25 +114,37 @@ export class ButtonStyleOption extends BaseOptionComponent {
         // This way, if a custom button is currently in use, the customization is
         // correctly represented in the button preview. Otherwise, the custom
         // button style represents the style that the button would adopt once
-        // the customization begins.
+        // the customization begins. The button is cloned to clean hover effects
+        const tempButtonEl = el.cloneNode(false);
+        this.dependencies.history.ignoreDOMMutations(() =>
+            buttonContainerEl.appendChild(tempButtonEl)
+        );
+        const computedStyle = getComputedStyle(tempButtonEl);
+        for (const style of previewVariables) {
+            const value = computedStyle.getPropertyValue(style);
+            if (value) {
+                styles.custom += `${style}: ${value};`;
+            }
+        }
+        this.dependencies.history.ignoreDOMMutations(() => tempButtonEl.remove());
 
-        // requestAnimationFrame is a temporary workaround necessary because
-        // the change of color seems to be animated even if it should not (see
-        // `withoutTransition` in `StyleAction.apply`). This should be removed
-        // once the transition problem is fixed.
-        await new Promise((resolve) => {
-            requestAnimationFrame(() => {
-                const computedStyle = getComputedStyle(el);
-                for (const style of previewVariables) {
-                    const value = computedStyle.getPropertyValue(style);
-                    if (value) {
-                        styles.custom += `${style}: ${value};`;
-                    }
-                }
-                resolve();
-            });
-        });
         return styles;
+    }
+
+    getHasAlpha(styles) {
+        // Check for rgba or hsla with alpha < 1
+        const hasAlpha = {};
+        for (const [variant, styleStr] of Object.entries(styles)) {
+            const rgbaMatch = styleStr.match(/background-color: rgba\([^)]+,\s*([0-9.]+)\)/);
+            const hslaMatch = styleStr.match(/background-color: hsla\([^)]+,\s*([0-9.]+)\)/);
+            const alpha = rgbaMatch
+                ? parseFloat(rgbaMatch[1])
+                : hslaMatch
+                ? parseFloat(hslaMatch[1])
+                : 1;
+            hasAlpha[variant] = alpha < 1;
+        }
+        return hasAlpha;
     }
 
     findColorCombination(el) {
