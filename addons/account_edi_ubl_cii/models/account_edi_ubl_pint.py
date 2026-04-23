@@ -37,6 +37,7 @@ class AccountEdiUBLPint(models.AbstractModel):
     @documents(['invoice', 'credit_note'])
     def _ubl_wipwip__base(self, vals):
         print("Hello from", inspect.currentframe().f_code.co_name, vals)
+        super()._ubl_wipwip(vals)
 
     @documents(['debit_note'])
     def _ubl_wipwip__callsuper(self, vals):

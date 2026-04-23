@@ -10,6 +10,12 @@ class AccountEdiUBLPintEU(models.AbstractModel):
     _inherit = 'account.edi.ubl_pint'
     _description = "UBL PINT EU"
 
+    @documents(['europe'])
+    def _ubl_wipwip__EUROPE(self, vals):
+        print("Hello from", inspect.currentframe().f_code.co_name, vals)
+        super()._ubl_wipwip__base(vals)
+        super()._ubl_wipwip(vals)
+
     @documents(['invoice', 'credit_note'])
     def _ubl_add_customization_id_node__base(self, vals):
         # EXTENDS account.edi.ubl

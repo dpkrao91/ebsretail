@@ -23,6 +23,9 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         Pint._ubl_wipwip({'_pint_values': {'doc_type': 'invoice', 'model': self.env['account.edi.ubl_pint_eu']}})
         Pint._ubl_wipwip({'_pint_values': {'doc_type': 'credit_note', 'model': self.env['account.edi.ubl_pint_eu']}})
         Pint._ubl_wipwip({'_pint_values': {'doc_type': 'debit_note', 'model': self.env['account.edi.ubl_pint_eu']}})
+        print('-' * 80)
+        Pint._ubl_wipwip({'_pint_values': {'doc_type': 'europe', 'model': self.env['account.edi.ubl_pint_eu']}})
+
 
         # Pint._add_node({'pint_key': 'invoice'})
         # Pint._add_node({'pint_key': 'credit_note'})

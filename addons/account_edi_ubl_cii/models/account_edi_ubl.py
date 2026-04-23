@@ -21,7 +21,6 @@ def dispatch_by_document(func):
 
     @wraps(func)
     def wrapper(self, vals, *args, **kwargs):
-        print(f"dispatch run, funcname {func.__name__}, current {vals.get('_pint_values', {}).get('current_method')}")
         if (pint_vals := vals.get('_pint_values')) and pint_vals.get('current_method') != func.__name__:
             doc_type = pint_vals['doc_type']
             layer_model = pint_vals['model']
@@ -1482,6 +1481,7 @@ class AccountEdiUBL(models.AbstractModel):
             self._ubl_add_debit_note_line_node(sub_vals)
             nodes.append(sub_vals['line_node'])
 
+    @dispatch_by_document
     def _ubl_add_version_id_node(self, vals):
         vals['document_node']['cbc:UBLVersionID'] = {'_text': None}
 
