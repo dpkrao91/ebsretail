@@ -106,6 +106,19 @@
                 </BuilderRow>
             </t>
         </BuilderRow>
+        <BuilderContext action="'customizeWebsiteVariable'">
+            <BuilderRow label.translate="Rounded Corners">
+                <BuilderNumberInput actionParam="'border-radius'" default="null" unit="'px'" saveUnit="'rem'"/>
+            <t t-set-slot="collapse">
+                <BuilderRow label.translate="Small" level="1">
+                    <BuilderNumberInput actionParam="'border-radius-sm'" default="null" unit="'px'" saveUnit="'rem'"/>
+                </BuilderRow>
+                <BuilderRow label.translate="Large" level="1">
+                    <BuilderNumberInput actionParam="'border-radius-lg'" default="null" unit="'px'" saveUnit="'rem'"/>
+                </BuilderRow>
+            </t>
+            </BuilderRow>
+        </BuilderContext>
     </BuilderContext>
 </t>
 
