@@ -219,6 +219,7 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         action_date = fields.Datetime.now()
+        notification = False
 
         if self.attendance_state != 'checked_in':
             vals = {
@@ -238,15 +239,20 @@ class HrEmployee(models.Model):
                     'res_id': attendance.id,
                     'raw': check_in_image_data['image'],
                 })
+            elif self.company_id.attendance_capture_check_in:
+                notification = {
+                    'type': 'warning',
+                    'message': self.env._("Check-in is recorded, but picture could not be captured"),
+                }
             self._notify_employee_presence_status()
-            return attendance
+            return notification
 
         attendance = self.env['hr.attendance'].search([('employee_id', '=', self.id), ('check_out', '=', False)], limit=1)
         if attendance:
             if not self.version_id.is_flexible and self.company_id.single_check_in:
                 if self.env.context.get('is_from_systray_check_in_out', False):  # throw user error if user tries to checkout from systray.
                     raise exceptions.UserError(self.env._("You've already checked in."))
-                return attendance  # no need to checkout the user if single checkin enabled.
+                return notification  # no need to checkout the user if single checkin enabled.
             if geo_information:
                 attendance.write({
                     'check_out': action_date,
@@ -262,7 +268,7 @@ class HrEmployee(models.Model):
                 'Cannot perform check out on %(empl_name)s, could not find corresponding check in. '
                 'Your attendances have probably been modified manually by human resources.',
                 empl_name=self.sudo().name))
-        return attendance
+        return notification
 
     def action_open_last_month_attendances(self):
         self.ensure_one()

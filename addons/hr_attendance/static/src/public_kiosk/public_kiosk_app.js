@@ -154,6 +154,15 @@ class kioskAttendanceApp extends Component {
         this.notification.add(text, { type: "danger" });
     }
 
+    displayServerNotification(notification) {
+        if (!notification?.message) {
+            return;
+        }
+        this.notification.add(notification.message, {
+            type: notification.type,
+        });
+    }
+
     async makeRpcWithGeolocation(route, params) {
         if (!this.props.deviceTrackingEnabled || !navigator.geolocation || isIosApp()) {
             // iOS app lacks permissions or tracking disabled
@@ -191,6 +200,7 @@ class kioskAttendanceApp extends Component {
         });
         if (result && result.attendance) {
             this.employeeData = result;
+            this.displayServerNotification(result.notification);
             this.switchDisplay("greet");
         } else {
             if (enteredPin) {
@@ -217,6 +227,7 @@ class kioskAttendanceApp extends Component {
 
             if (result && result.employee_name) {
                 this.employeeData = result;
+                this.displayServerNotification(result.notification);
                 this.switchDisplay("greet");
             } else {
                 this.displayNotification(

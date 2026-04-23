@@ -115,6 +115,11 @@ export class ActivityMenu extends Component {
                 check_in_image: checkInImage,
             });
             this._searchReadEmployeeFill();
+            if (this.employee?.notification?.message) {
+                this.notification.add(this.employee.notification.message, {
+                    type: this.employee.notification.type,
+                });
+            }
         } catch (error) {
             if (error instanceof ConnectionLostError) {
                 this.notification.add(_t("Connection lost. Check in/out could not be recorded."), {

@@ -67,6 +67,13 @@ class HrAttendance(http.Controller):
         return response
 
     @staticmethod
+    def _get_attendance_action_response(employee, notification=False):
+        response = HrAttendance._get_employee_info_response(employee)
+        if notification:
+            response['notification'] = notification
+        return response
+
+    @staticmethod
     def _get_geoip_response(mode, latitude=False, longitude=False, device_tracking_enabled=True):
         response = {'mode': mode}
 
@@ -252,11 +259,11 @@ class HrAttendance(http.Controller):
         if company:
             employee = request.env['hr.employee'].sudo().search([('barcode', '=', barcode), ('company_id', '=', company.id)], limit=1)
             if employee:
-                employee._attendance_action_change(
+                notification = employee._attendance_action_change(
                     self._get_geoip_response('kiosk', device_tracking_enabled=company.attendance_device_tracking),
                     self._get_validated_check_in_image_and_type(check_in_image, company.attendance_capture_check_in),
                 )
-                return self._get_employee_info_response(employee)
+                return self._get_attendance_action_response(employee, notification)
         return {}
 
     @http.route('/hr_attendance/manual_selection', type="jsonrpc", auth="public")
@@ -265,7 +272,7 @@ class HrAttendance(http.Controller):
         if company:
             employee = request.env['hr.employee'].sudo().browse(employee_id)
             if employee.company_id == company and ((not company.attendance_kiosk_use_pin) or (employee.pin == pin_code)):
-                employee.sudo()._attendance_action_change(
+                notification = employee.sudo()._attendance_action_change(
                     self._get_geoip_response(
                         mode='kiosk',
                         latitude=latitude,
@@ -274,7 +281,7 @@ class HrAttendance(http.Controller):
                     ),
                     self._get_validated_check_in_image_and_type(check_in_image, company.attendance_capture_check_in),
                 )
-                return self._get_employee_info_response(employee)
+                return self._get_attendance_action_response(employee, notification)
         return {}
 
     @http.route('/hr_attendance/employees_infos', type="jsonrpc", auth="public")
@@ -313,8 +320,8 @@ class HrAttendance(http.Controller):
                                                   longitude=longitude,
                                                   device_tracking_enabled=employee.company_id.attendance_device_tracking)
         check_in_image = self._get_validated_check_in_image_and_type(check_in_image, employee.company_id.attendance_capture_check_in)
-        employee.with_context({'is_from_systray_check_in_out': True})._attendance_action_change(geo_ip_response, check_in_image)
-        return self._get_employee_info_response(employee)
+        notification = employee.with_context({'is_from_systray_check_in_out': True})._attendance_action_change(geo_ip_response, check_in_image)
+        return self._get_attendance_action_response(employee, notification)
 
     @http.route('/hr_attendance/attendance_user_data', type="jsonrpc", auth="user", readonly=True)
     def user_attendance_data(self):
