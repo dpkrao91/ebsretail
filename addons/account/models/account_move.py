@@ -1152,7 +1152,7 @@ class AccountMove(models.Model):
                         total_tax_currency += line.amount_currency
                         total += line.balance
                         total_currency += line.amount_currency
-                    elif line.display_type in ('product', 'rounding'):
+                    elif line.display_type in ('product', 'rounding') or line._is_global_discount_line():
                         # Untaxed amount.
                         total_untaxed += line.balance
                         total_untaxed_currency += line.amount_currency
@@ -1533,6 +1533,17 @@ class AccountMove(models.Model):
             rate=rate,
         )
 
+    def _prepare_global_discount_lines_for_taxes_computation(self, discount_line):
+        self.ensure_one()
+        return self.env['account.tax']._prepare_base_line_for_taxes_computation(
+            discount_line,
+            price_unit=discount_line.price_unit,
+            quantity=1.0,
+            sign=self.direction_sign,
+            special_type='global_discount',
+            rate=self.invoice_currency_rate,
+        )
+
     def _prepare_epd_base_lines_for_taxes_computation_from_base_lines(self, base_lines):
         """ Anticipate the epd lines to be generated from the base lines passed as parameter.
         When the record is in draft (not saved), the accounting items are not there so we can't
@@ -1614,9 +1625,9 @@ class AccountMove(models.Model):
         is_invoice = self.is_invoice(include_receipts=True)
 
         if self.id or not is_invoice:
-            base_amls = self.line_ids.filtered(lambda line: line.display_type == 'product')
+            base_amls = self.line_ids.filtered(lambda line: line.display_type == 'product' and not line._is_global_discount_line())
         else:
-            base_amls = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+            base_amls = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product' and not line._is_global_discount_line())
         base_lines = [self._prepare_product_base_line_for_taxes_computation(line) for line in base_amls]
 
         tax_lines = []
@@ -1628,6 +1639,8 @@ class AccountMove(models.Model):
             cash_rounding_amls = self.line_ids \
                 .filtered(lambda line: line.display_type == 'rounding' and not line.tax_repartition_line_id)
             base_lines += [self._prepare_cash_rounding_base_line_for_taxes_computation(line) for line in cash_rounding_amls]
+            global_discount_amls = self.line_ids.filtered(lambda line: line._is_global_discount_line())
+            base_lines += [self._prepare_global_discount_lines_for_taxes_computation(line) for line in global_discount_amls]
             AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
             tax_amls = self.line_ids.filtered('tax_repartition_line_id')
             tax_lines = [self._prepare_tax_line_for_taxes_computation(tax_line) for tax_line in tax_amls]
