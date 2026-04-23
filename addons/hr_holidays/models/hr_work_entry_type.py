@@ -231,7 +231,14 @@ class HrWorkEntryType(models.Model):
     @api.constrains('requires_allocation')
     def check_allocation_requirement_edit_validity(self):
         if not self.env.context.get('install_mode') and self.env['hr.leave'].search_count([('work_entry_type_id', 'in', self.ids)], limit=1):
-            raise UserError(_("The allocation requirement of a time off type cannot be changed once leaves of that type have been taken. You should create a new time off type instead."))
+            raise UserError(self.env._("The allocation requirement of a time off type cannot be changed once leaves of that type have been taken. You should create a new time off type instead."))
+
+    @api.constrains('request_unit')
+    def check_request_unit_edit_validity(self):
+        if not self.env.context.get('install_mode') and self.env['hr.leave'].search_count([('work_entry_type_id', 'in', self.ids)], limit=1):
+            raise UserError(self.env._(
+                "The request unit of a time off type cannot be changed once leaves of that type have been taken. "
+                "You should create a new time off type instead."))
 
     def _search_max_leaves(self, operator, value):
         op = PY_OPERATORS.get(operator)
