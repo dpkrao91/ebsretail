@@ -697,7 +697,12 @@ class TemplateCompiler:
             if self._should_skip_node(node):
                 continue
 
-            self._set_node_vars(node, bound_variables)
+            foreach_vars = set()
+            for el in [node, *node.iterancestors()]:
+                t_as = el.get("t-as")
+                if t_as:
+                    foreach_vars |= self._expand_t_as(t_as)
+            self._set_node_vars(node, bound_variables | foreach_vars)
 
             if node.tag == "xpath":
                 node.set("expr", self._process_xpath_expr(node))
@@ -887,34 +892,19 @@ class TemplateCompiler:
         return template_name
 
     @staticmethod
+    def _expand_t_as(name):
+        return {name, f"{name}_index", f"{name}_first", f"{name}_last", f"{name}_value"}
+
+    @staticmethod
     def _collect_bound_variables(root: etree._ElementTree):
-        def expand_t_as(name):
-            return {
-                name,
-                f"{name}_index",
-                f"{name}_first",
-                f"{name}_last",
-                f"{name}_value",
-            }
-
         bound = set()
-
         for el in iter_elements(root):
-            # t-set defines exactly one variable
             t_set = el.get("t-set")
             if t_set:
                 bound.add(t_set)
-
-            # t-slot-scope defines exactly one variable
             t_scope = el.get("t-slot-scope")
             if t_scope:
                 bound.add(t_scope)
-
-            # t-as defines a family
-            t_as = el.get("t-as")
-            if t_as:
-                bound |= expand_t_as(t_as)
-
         return bound
 
     @staticmethod
@@ -1594,6 +1584,23 @@ tests = [
         "expected": """
 <t t-set-slot="stand_number" route="`/pos-self/${this.selfOrder.config.id}/stand_number`">
     <StandNumberPage />
+</t>
+""",
+    },
+    {
+        # t-as="state" in a t-foreach pollutes bound_variables for the whole template,
+        # preventing state.x from being rewritten to this.state.x outside the loop.
+        "name": "t-as name shadows component state outside its scope",
+        "content": """
+<t t-name="foo">
+    <input t-custom-model="state.name"/>
+    <t t-foreach="items" t-as="state" t-key="state.id"/>
+</t>
+""",
+        "expected": """
+<t t-name="foo">
+    <input t-custom-model="this.state.name"/>
+    <t t-foreach="this.items" t-as="state" t-key="state.id"/>
 </t>
 """,
     },
