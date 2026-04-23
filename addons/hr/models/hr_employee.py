@@ -1324,7 +1324,7 @@ class HrEmployee(models.Model):
 
     def fetch(self, field_names=None):
         if self.browse().has_access('read'):
-            return super().fetch(field_names)
+            return super(HrEmployee, self.sudo()).fetch(field_names)
 
         # HACK: retrieve publicly available values from hr.employee.public and
         # copy them to the cache of self; non-public data will be missing from
