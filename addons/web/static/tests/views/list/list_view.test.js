@@ -20757,8 +20757,38 @@ test(`column tag: clicking column_group cell focuses first sub-field`, async () 
     expect(`.o_data_row:eq(0)`).toHaveClass("o_selected_row");
     expect(`.o_selected_row td[name='int_field'] [name='int_field'] input`).toBeFocused();
 
-    // Re-clicking keeps focus on the same sub-field
+    // Re-clicking on the cell (not on a specific sub-field) keeps focus unchanged
     await contains(`.o_data_row:eq(0) td[name='int_field']`).click();
+    expect(`.o_selected_row td[name='int_field'] [name='int_field'] input`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`column tag: clicking a specific sub-field focuses that sub-field`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list editable="bottom">
+                <field name="foo"/>
+                <column>
+                    <field name="int_field"/>
+                    <field name="date"/>
+                </column>
+            </list>
+        `,
+    });
+
+    // Click on the second sub-field of an unselected row
+    await contains(`.o_data_row:eq(0) td[name='int_field']`).click();
+    await contains(`.o_selected_row [data-field-name='date']`).click();
+    expect(`.o_selected_row td[name='int_field'] [name='date'] input`).toBeFocused();
+
+    // Re-clicking on the same sub-field keeps focus unchanged
+    await contains(`.o_selected_row [data-field-name='date']`).click();
+    expect(`.o_selected_row td[name='int_field'] [name='date'] input`).toBeFocused();
+
+    // Clicking the first sub-field now moves focus to it
+    await contains(`.o_selected_row [data-field-name='int_field']`).click();
     expect(`.o_selected_row td[name='int_field'] [name='int_field'] input`).toBeFocused();
 });
 

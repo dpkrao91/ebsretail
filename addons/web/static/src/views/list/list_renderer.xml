@@ -355,7 +355,7 @@
                         tabindex="-1">
                         <t t-foreach="column.fields" t-as="subColumn" t-key="subColumn.id">
                             <t t-set="subIsInvisible" t-value="this.evalInvisible(subColumn.invisible, record) or !(subColumn.name in record.data) or (subColumn.optional and !this.optionalActiveFields[subColumn.name])"/>
-                            <div t-if="!subIsInvisible" class="o_column_group_field">
+                            <div t-if="!subIsInvisible" class="o_column_group_field" t-att-data-field-name="subColumn.name">
                                 <t t-if="this.canUseFormatter(subColumn, record)" t-out="this.getFormattedValue(subColumn, record)"/>
                                 <Field t-else=""
                                     name="subColumn.name"

@@ -312,7 +312,7 @@ export class ListRenderer extends Component {
                 if (this.cellToFocus && this.cellToFocus.record === this.editedRecord) {
                     const column = this.cellToFocus.column;
                     const forward = this.cellToFocus.forward;
-                    this.focusCell(column, forward);
+                    this.focusCell(column, forward, this.cellToFocus.subFieldName);
                 } else {
                     this.focusCell(this.lastEditedCell?.column || this.columns[0]);
                 }
@@ -529,7 +529,7 @@ export class ListRenderer extends Component {
         return MOVABLE_RECORD_TYPES.includes(field.type);
     }
 
-    focusCell(column, forward = true) {
+    focusCell(column, forward = true, targetFieldName = null) {
         const index = column
             ? this.columns.findIndex((col) => col.id === column.id && col.name === column.name)
             : -1;
@@ -551,7 +551,14 @@ export class ListRenderer extends Component {
                     const cell = this.tableRef.el.querySelector(
                         `.o_selected_row td[name='${column.fields[0].name}']`
                     );
-                    const toFocus = cell && getElementToFocus(cell, forward ? 0 : -1);
+                    let toFocus;
+                    if (targetFieldName && cell) {
+                        const subFieldEl = cell.querySelector(
+                            `[data-field-name='${targetFieldName}']`
+                        );
+                        toFocus = subFieldEl && getTabableElements(subFieldEl).at(0);
+                    }
+                    toFocus = toFocus || (cell && getElementToFocus(cell, forward ? 0 : -1));
                     if (toFocus && cell !== toFocus) {
                         this.focus(toFocus);
                         this.lastEditedCell = { column, record: this.editedRecord };
@@ -1300,18 +1307,21 @@ export class ListRenderer extends Component {
             (multiEdit && record.selected) ||
             (this.isInlineEditable(record) && !hasSelection)
         ) {
+            const clickedSubFieldName = ev.target.closest("[data-field-name]")?.dataset.fieldName;
             if (record.isInEdition && this.editedRecord === record) {
                 const cellName =
                     column.type === "column_group" ? column.fields[0].name : column.name;
                 const cell = this.tableRef.el.querySelector(
                     `.o_selected_row td[name='${cellName}']`
                 );
-                if (cell && containsActiveElement(cell)) {
+                const focusTarget = clickedSubFieldName
+                    ? cell?.querySelector(`[data-field-name='${clickedSubFieldName}']`)
+                    : cell;
+                if (focusTarget && containsActiveElement(focusTarget)) {
                     this.lastEditedCell = { column, record };
-                    // Cell is already focused.
                     return;
                 }
-                this.focusCell(column);
+                this.focusCell(column, true, clickedSubFieldName);
                 this.cellToFocus = null;
             } else {
                 const recordIndex = this.props.list.records.indexOf(record);
@@ -1319,7 +1329,7 @@ export class ListRenderer extends Component {
                 // row might have changed record after resequence
                 record = this.props.list.records[recordIndex] || record;
                 await this.props.list.enterEditMode(record);
-                this.cellToFocus = { column, record };
+                this.cellToFocus = { column, record, subFieldName: clickedSubFieldName };
                 if (
                     column.type === "field" &&
                     record.fields[column.name].type === "boolean" &&
