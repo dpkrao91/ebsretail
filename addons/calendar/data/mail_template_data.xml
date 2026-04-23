@@ -12,7 +12,9 @@
             <field name="description">Invitation email to new attendees</field>
             <field name="email_layout_xmlid">mail.mail_notification_light</field>
             <field name="body_html" type="html">
-<div style="font-size: 13px; color: #374151;">
+<table border="0" cellpadding="0" cellspacing="0" style="background-color: #F1F1F1; width: 100%;"><tr><td>
+<table style="background-color: white; font-size: 13px; color: #374151;">
+<tbody><tr><td>
     <t t-set="customer" t-value=" object.event_id.find_partner_customer()"/>
     <t t-set="target_responsible" t-value="object.partner_id == object.event_id.partner_id"/>
     <t t-set="recurrent" t-value="object.recurrence_id and not ctx.get('calendar_template_ignore_recurrence')"/>
@@ -116,7 +118,9 @@
             <span style="display: block; margin-top: 8px;"><t t-out="object.event_id.user_id.signature or ''">Mitchell Admin</t></span>
         </t>
     </p>
-</div>
+</td></tr></tbody>
+</table>
+</td></tr></table>
             </field>
             <field name="auto_delete" eval="True"/>
         </record>
