@@ -8,6 +8,7 @@ from odoo.tools.constants import PREFETCH_MAX
 from odoo.tests import tagged
 
 from odoo.exceptions import AccessError
+from .common import _load_partners_set
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -18,6 +19,7 @@ class TestAPI(SavepointCaseWithUserDemo):
     def setUpClass(cls):
         super(TestAPI, cls).setUpClass()
         cls._load_partners_set()
+        # _load_partners_set(cls)
 
     def assertIsRecordset(self, value, model):
         self.assertIsInstance(value, models.BaseModel)
@@ -37,6 +39,10 @@ class TestAPI(SavepointCaseWithUserDemo):
         domain = [('name', 'ilike', 'j'), ('id', 'in', self.partners.ids)]
         partners = self.env['res.partner'].search(domain)
 
+        self.assertEqual(len(self.partners.ids), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(len(partners), 1)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[0].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         # partners is a collection of browse records
         self.assertTrue(partners)
 
@@ -50,36 +56,70 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Build a recordset with offset, and check equivalence. """
         partners1 = self.env['res.partner'].search([('id', 'in', self.partners.ids)], offset=5)
         partners2 = self.env['res.partner'].search([('id', 'in', self.partners.ids)])[5:]
+
+        self.assertEqual(len(partners1.ids), 4)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[0].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[1].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[2].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
         self.assertIsRecordset(partners1, 'res.partner')
         self.assertIsRecordset(partners2, 'res.partner')
-        self.assertEqual(list(partners1), list(partners2))
+
+        for partner1, partner2 in zip(partners1, partners2):
+            self.assertEqual(partner1.id, partner2.id)
 
     @mute_logger('odoo.models')
     def test_02_query_limit(self):
         """ Build a recordset with offset, and check equivalence. """
         partners1 = self.env['res.partner'].search([('id', 'in', self.partners.ids)], order='id asc', limit=5)
         partners2 = self.env['res.partner'].search([('id', 'in', self.partners.ids)], order='id asc')[:5]
+
+        self.assertEqual(len(partners1), 5)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+
         self.assertIsRecordset(partners1, 'res.partner')
         self.assertIsRecordset(partners2, 'res.partner')
-        self.assertEqual(list(partners1), list(partners2))
+
+        for partner1, partner2 in zip(partners1, partners2):
+            self.assertEqual(partner1.id, partner2.id)
 
     @mute_logger('odoo.models')
     def test_03_query_offset_limit(self):
         """ Build a recordset with offset and limit, and check equivalence. """
         partners1 = self.env['res.partner'].search([('id', 'in', self.partners.ids)], order='id asc', offset=3, limit=7)
         partners2 = self.env['res.partner'].search([('id', 'in', self.partners.ids)], order='id asc')[3:10]
+
+        self.assertEqual(len(partners1), 6)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[0].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[1].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[2].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[3].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[4].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners1[5].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertIsRecordset(partners1, 'res.partner')
         self.assertIsRecordset(partners2, 'res.partner')
-        self.assertEqual(list(partners1), list(partners2))
+
+        for partner1, partner2 in zip(partners1, partners2):
+            self.assertEqual(partner1.id, partner2.id)
 
     @mute_logger('odoo.models')
     def test_04_query_count(self):
         """ Test the search_count method. """
-        self.cr.execute("SELECT COUNT(*) FROM res_partner WHERE active")
+        self.cr.execute(f"SELECT COUNT(*) FROM res_partner WHERE active AND id in {tuple(self.partners.ids)}")
         count1 = self.cr.fetchone()[0]
-        count2 = self.env['res.partner'].search_count([])
+        count2 = self.env['res.partner'].search_count([('id', 'in', self.partners.ids)])
         self.assertIsInstance(count1, int)
         self.assertIsInstance(count2, int)
+
+        self.assertEqual(count1, 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(count2, 9)  # Todo (rugo) - Remove me !
+
         self.assertEqual(count1, count2)
 
     @mute_logger('odoo.models')
@@ -87,6 +127,12 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Check that a recordset remains the same, even after updates. """
         domain = [('name', 'ilike', 'g'), ('id', 'in', self.partners.ids)]
         partners = self.env['res.partner'].search(domain)
+
+        self.assertEqual(len(partners), 3)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[1].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[2].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertTrue(partners)
         ids = partners.ids
 
@@ -106,6 +152,14 @@ class TestAPI(SavepointCaseWithUserDemo):
         self.assertIsRecord(user.partner_id, 'res.partner')
         self.assertIsRecordset(user.group_ids, 'res.groups')
 
+        self.assertEqual(user.name, 'System')  # Todo (rugo) - Remove me !
+        self.assertEqual(user.partner_id.name, 'System')  # Todo (rugo) - Remove me !
+        self.assertEqual(len(user.group_ids), 3)  # Todo (rugo) - Remove me !
+        self.assertEqual(user.group_ids[0].name, 'Creation')  # Todo (rugo) - Remove me !
+        self.assertEqual(user.group_ids[1].name, 'Allowed')  # Todo (rugo) - Remove me !
+        self.assertEqual(user.group_ids[2].name, 'Role / Administrator')  # Todo (rugo) - Remove me !
+
+        # TODO (rugo) - We need at least one many2one, reference, one2many and many2many.
         for name, field in self.partners._fields.items():
             if field.type == 'many2one':
                 for p in self.partners:
@@ -122,7 +176,9 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_07_null(self):
         """ Check behavior of null instances. """
         # select a partner without a parent
-        partner = self.env['res.partner'].search([('parent_id', '=', False), ('id', 'in', self.partners.ids)])[0]
+        partner = self.env['res.partner'].search([('parent_id', '=', False), ('id', 'in', self.partners.ids)], limit=1)
+
+        self.assertEqual(partner.name, 'Amber & Forge')  # Todo (rugo) - Remove me !
 
         # check partner and related null instances
         self.assertTrue(partner)
@@ -145,6 +201,12 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_40_new_new(self):
         """ Call new-style methods in the new API style. """
         partners = self.env['res.partner'].search([('name', 'ilike', 'g'), ('id', 'in', self.partners.ids)])
+
+        self.assertEqual(len(partners), 3)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[1].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[2].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertTrue(partners)
 
         # call method write on partners itself, and check its effect
@@ -156,6 +218,12 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_45_new_new(self):
         """ Call new-style methods on records (new API style). """
         partners = self.env['res.partner'].search([('name', 'ilike', 'g'), ('id', 'in', self.partners.ids)])
+
+        self.assertEqual(len(partners), 3)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[1].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[2].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertTrue(partners)
 
         # call method write on partner records, and check its effects
@@ -170,12 +238,17 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Test environment on records. """
         # partners and reachable records are attached to self.env
         partners = self.env['res.partner'].search([('name', 'ilike', 'j'), ('id', 'in', self.partners.ids)])
+
+        # TODO (rugo)
+        # partners (1): Gabriella Jennings
+
         self.assertEqual(partners.env, self.env)
         for x in (partners, partners[0], partners[0].company_id):
             self.assertEqual(x.env, self.env)
         for p in partners:
             self.assertEqual(p.env, self.env)
 
+        # TODO (rugo) - company_id doesn't exist in test_orm.partner
         # check that the current user can read and modify company data
         partners[0].company_id.name
         partners[0].company_id.write({'name': 'Fools'})
@@ -334,6 +407,18 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_60_prefetch(self):
         """ Check the record cache prefetching """
         partners = self.env['res.partner'].search([('id', 'in', self.partners.ids)], limit=PREFETCH_MAX)
+
+        self.assertEqual(len(partners), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[1].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[2].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[3].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[4].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[5].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[6].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[7].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners[8].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
         self.assertTrue(len(partners) > 1)
 
         # all the records in partners are ready for prefetching
@@ -354,6 +439,9 @@ class TestAPI(SavepointCaseWithUserDemo):
             for partner in partners
             if partner._cache['state_id'] is not None
         }
+
+        self.assertEqual(len(state_ids), 7)  # Todo (rugo) - Remove me !
+
         self.assertTrue(len(state_ids) > 1)
         self.assertEqual(state_ids, set(state._prefetch_ids))
 
@@ -363,15 +451,26 @@ class TestAPI(SavepointCaseWithUserDemo):
                 partner.state_id.name
                 break
         state_ids_with_field = [st.id for st in partners.state_id if 'name' in st._cache]
+
+        # Todo (rugo) - Remove me !
+        self.assertEqual(len(state_ids_with_field), 7)
+        # Todo (rugo) END
+
         self.assertItemsEqual(state_ids_with_field, state_ids)
 
     @mute_logger('odoo.models')
     def test_60_prefetch_model(self):
         """ Check the prefetching model. """
         partners = self.partners
+
+        self.assertEqual(len(partners), 9)  # Todo (rugo) - Remove me !
+
         self.assertGreater(len(partners), 5)
 
         prefetch_ids = partners._prefetch_ids
+
+        self.assertEqual(len(prefetch_ids), 9)  # Todo (rugo) - Remove me !
+
         self.assertIsInstance(prefetch_ids, tuple)
 
         # the recordset operations below use different prefetch sets
@@ -390,7 +489,7 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # iteration and relational fields should use the same prefetch set
         self.assertEqual(type(partners).country_id.type, 'many2one')
-        self.assertEqual(type(partners).bank_ids.type, 'one2many')
+        self.assertEqual(type(partners).bank_ids.type, 'one2many')  # TODO (rugo) - Doesn't exist in test_orm.partner (one2many)
         self.assertEqual(type(partners).category_id.type, 'many2many')
 
         vals0 = {
@@ -412,6 +511,7 @@ class TestAPI(SavepointCaseWithUserDemo):
             self.assertEqual(set(partner.bank_ids._prefetch_ids), set(partners.bank_ids._prefetch_ids))
             self.assertEqual(set(partner.category_id._prefetch_ids), set(partners.category_id._prefetch_ids))
 
+        # TODO (rugo) - This seems like another test. We set back partners and prefetch_ids to initial values.
         # records concatenation, union, intersection, difference
         partners = self.partners
         prefetch_ids = partners._prefetch_ids
@@ -430,12 +530,38 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # combining concatenation and union with relational fields
         child_ids = partners.child_ids._ids
+
+        self.assertEqual(len(child_ids), 23)  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[0].name, 'Austin Kennedy')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[1].name, 'Sheila Ruiz')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[2].name, 'Wyatt Howard')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[3].name, 'Adam Cox')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[4].name, 'Craig Richardson')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[5].name, 'Liam King')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[6].name, 'Landon Roberts')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[7].name, 'Leona Shelton')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[8].name, 'Pedro Boyd')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[9].name, 'Scott Kim')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[10].name, 'Albert Alexander')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[11].name, 'Brad Castillo')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[12].name, 'Chloe Bates')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[13].name, 'Elsie Kennedy')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[14].name, 'Louella Jacobs')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[15].name, 'Mason Crawford')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[16].name, 'Sophie Montgomery')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[17].name, 'Cecil Holmes')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[18].name, 'carole miller')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[19].name, 'Clinton Clark')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[20].name, 'Howard Bryant')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[21].name, 'Jonathan Webb')  # Todo (rugo) - Remove me !
+        self.assertEqual(partners.child_ids[22].name, 'Mark Webb')  # Todo (rugo) - Remove me !
+
         self.assertEqual(set(child_ids), set(partners.child_ids._prefetch_ids))
         self.assertEqual(set(child_ids), set((part.child_ids + ners.child_ids)._prefetch_ids))
         self.assertEqual(set(child_ids), set((part.child_ids | ners.child_ids)._prefetch_ids))
 
-        prefetch_ids = partners.child_ids._prefetch_ids
-        children = [partner.child_ids[:1] for partner in partners]
+        prefetch_ids = partners.child_ids._prefetch_ids  # 23
+        children = [partner.child_ids[:1] for partner in partners]  # 9
         for child in children:
             self.assertEqual(set(prefetch_ids), set(child._prefetch_ids))
 
@@ -443,6 +569,7 @@ class TestAPI(SavepointCaseWithUserDemo):
         self.assertEqual(set(prefetch_ids), set(partners.browse().union(children)._prefetch_ids))
 
     def test_60_prefetch_model_performance(self):
+        # This test is ultra slow.
         # number of records, and number of children per record
         RECORDS = PREFETCH_MAX
         CHILDREN = 7
@@ -521,7 +648,7 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Check that reading a field computes it on self only. """
         Partner = self.env['res.partner']
         field = Partner._fields['vat_label']
-        self.assertTrue(field.compute and not field.store)
+        self.assertTrue(field.compute and not field.store)  # TODO (rugo) - We need a compute not stored field.
 
         partner1 = Partner.create({'name': 'Foo'})
         partner2 = Partner.create({'name': 'Bar', 'parent_id': partner1.id})
@@ -543,13 +670,25 @@ class TestAPI(SavepointCaseWithUserDemo):
 
     def test_60_reversed(self):
         records = self.partners
+
+        self.assertEqual(len(records), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(records[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[5].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[6].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[7].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[8].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertGreater(len(records), 1)
 
         # check order
         self.assertEqual(list(reversed(records)), list(reversed(list(records))))
 
-        first = next(iter(records))
-        last = next(reversed(records))
+        first = next(iter(records))  # 'Inner Works'
+        last = next(reversed(records))  # 'Gabriella Jennings'
         self.assertEqual(first, records[0])
         self.assertEqual(last, records[-1])
 
@@ -565,6 +704,18 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # check prefetching across many2one field
         prefetch_ids = list(unique(records.state_id.ids))
+
+        self.assertEqual(len(prefetch_ids), 7)  # Todo (rugo) - Remove me !
+        self.assertEqual(records[0].state_id.name, 'Alabama')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[1].state_id.name, 'Alaska')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[2].state_id.name, 'Arizona')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[3].state_id.name, 'Arkansas')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[4].state_id.name, 'California')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[5].state_id.name, 'Colorado')  # Todo (rugo) - Remove me !
+        self.assertEqual(records[6].state_id.name, 'Connecticut')  # Todo (rugo) - Remove me !
+
+        # TODO (rugo)
+        # prefetch_ids (7): Alabama, Alaska, Arizona, Arkansas, California, Colorado, Connecticut
         reversed_ids = list(unique(
             record.state_id.id
             for record in reversed(records)
@@ -578,7 +729,7 @@ class TestAPI(SavepointCaseWithUserDemo):
         self.assertEqual(list(unique(reversed(last.state_id._prefetch_ids))), prefetch_ids)
 
         # check prefetching across x2many field
-        prefetch_ids = records.child_ids.ids
+        prefetch_ids = records.child_ids.ids  # 23 see other to get names
         reversed_ids = [
             child.id
             for record in reversed(records)
@@ -596,11 +747,21 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Check method one(). """
         # check with many records
         ps = self.env['res.partner'].search([('name', 'ilike', 'a'), ('id', 'in', self.partners.ids)])
+
+        self.assertEqual(len(ps), 7)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
         self.assertTrue(len(ps) > 1)
         with self.assertRaises(ValueError):
             ps.ensure_one()
 
-        p1 = ps[0]
+        p1 = ps[0]  # 'Amber & Forge'
         self.assertEqual(len(p1), 1)
         self.assertEqual(p1.ensure_one(), p1)
 
@@ -614,6 +775,20 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Test membership on recordset. """
         p1 = self.partners[0]
         ps = self.partners
+
+        self.assertEqual(p1.name, 'Inner Works')  # Todo (rugo) - Remove me !
+
+        self.assertEqual(len(ps), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[7].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[8].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertTrue(p1 in ps)
 
         with self.assertRaisesRegex(TypeError, r"unsupported operand types in: 42 in res\.partner.*"):
@@ -626,6 +801,20 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Test membership on recordset. """
         p1 = lazy(lambda: self.partners[0])
         ps = lazy(lambda: self.partners)
+
+        self.assertEqual(p1.name, 'Inner Works')  # Todo (rugo) - Remove me !
+
+        self.assertEqual(len(ps), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[7].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[8].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
         self.assertTrue(p1 in ps)
 
         with self.assertRaisesRegex(TypeError, r"unsupported operand types in: 42 in res\.partner.*"):
@@ -638,6 +827,22 @@ class TestAPI(SavepointCaseWithUserDemo):
         """ Check set operations on recordsets. """
         pa = self.env['res.partner'].search([('name', 'ilike', 'a'), ('id', 'in', self.partners.ids)])
         pb = self.env['res.partner'].search([('name', 'ilike', 'b'), ('id', 'in', self.partners.ids)])
+
+        self.assertEqual(len(pa), 7)  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[1].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[2].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[3].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[4].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[5].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[6].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
+        self.assertEqual(len(pb), 5)  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[1].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[2].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[3].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[4].name, 'Urban Trends')  # Todo (rugo) - Remove me !
 
         self.assertTrue(pa)
         self.assertTrue(pb)
@@ -666,7 +871,7 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # one cannot mix different models with set operations
         ps = pa
-        ms = self.env['ir.ui.menu'].search([])
+        ms = self.env['ir.ui.menu'].search([])  # 77
         self.assertNotEqual(ps._name, ms._name)
         self.assertNotEqual(ps, ms)
 
@@ -695,6 +900,22 @@ class TestAPI(SavepointCaseWithUserDemo):
         pa = lazy(lambda: self.env['res.partner'].search([('name', 'ilike', 'a'), ('id', 'in', self.partners.ids)]))
         pb = lazy(lambda: self.env['res.partner'].search([('name', 'ilike', 'b'), ('id', 'in', self.partners.ids)]))
 
+        self.assertEqual(len(pa), 7)  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[1].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[2].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[3].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[4].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[5].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(pa[6].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
+        self.assertEqual(len(pb), 5)  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[1].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[2].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[3].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(pb[4].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+
         self.assertTrue(pa)
         self.assertTrue(pb)
         self.assertTrue(set(pa) & set(pb))
@@ -722,7 +943,7 @@ class TestAPI(SavepointCaseWithUserDemo):
 
         # one cannot mix different models with set operations
         ps = pa
-        ms = lazy(lambda: self.env['ir.ui.menu'].search([]))
+        ms = lazy(lambda: self.env['ir.ui.menu'].search([]))  # 77
         self.assertNotEqual(ps._name, ms._name)
         self.assertNotEqual(ps, ms)
 
@@ -749,7 +970,19 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_80_filter(self):
         """ Check filter on recordsets. """
         ps = self.partners
-        customers = ps.browse([p.id for p in ps if p.employee])
+
+        self.assertEqual(len(ps), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[7].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[8].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
+        customers = ps.browse([p.id for p in ps if p.employee]) # TODO (rugo) - We don't have any customers, test doesn't really make sense (?)
 
         # filter on a single field
         self.assertEqual(ps.filtered(lambda p: p.employee), customers)
@@ -765,9 +998,24 @@ class TestAPI(SavepointCaseWithUserDemo):
     def test_80_map(self):
         """ Check map on recordsets. """
         ps = self.partners
-        parents = ps.browse()
+
+        self.assertEqual(len(ps), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Urban Trends')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[7].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[8].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+
+        parents = ps.browse()  # 0
         for p in ps:
             parents |= p.parent_id
+
+        self.assertEqual(len(parents), 1)  # Todo (rugo) - Remove me !
+        self.assertEqual(parents.name, 'My Company')  # Todo (rugo) - Remove me !
 
         # map a single field
         self.assertEqual(ps.mapped(lambda p: p.parent_id), parents)
@@ -777,24 +1025,46 @@ class TestAPI(SavepointCaseWithUserDemo):
         # map a sequence of fields
         self.assertEqual(
             ps.mapped(lambda p: p.parent_id.name),
+            [False, False, False, False, False, False, False, 'My Company', 'My Company'],
+        )  # Todo (rugo) - Remove me !
+
+        self.assertEqual(
+            ps.mapped(lambda p: p.parent_id.name),
             [p.parent_id.name for p in ps]
         )
+
+        self.assertEqual(ps.mapped('parent_id.name'), ['My Company'])  # Todo (rugo) - Remove me !
+
         self.assertEqual(
             ps.mapped('parent_id.name'),
             [p.name for p in parents]
         )
+
+        self.assertEqual(ps.parent_id.mapped('name'), ['My Company'])  # Todo (rugo) - Remove me !
+
         self.assertEqual(
             ps.parent_id.mapped('name'),
             [p.name for p in parents]
         )
 
         # map an empty sequence of fields
-        self.assertEqual(ps.mapped(''), ps)
+        self.assertEqual(ps.mapped(''), ps)  # res.partner(13, 9, 11, 12, 7, 15, 14, 8, 10)
 
     @mute_logger('odoo.models')
     def test_80_sorted(self):
         """ Check sorted on recordsets. """
         ps = self.env['res.partner'].search([('id', 'in', self.partners.ids)])
+
+        self.assertEqual(len(ps), 9)  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[0].name, 'Amber & Forge')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[1].name, 'AnalytIQ')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[2].name, 'Ctrl-Alt-Fix')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[3].name, 'Ignitive Labs')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[4].name, 'Inner Works')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[5].name, 'Gabriella Jennings')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[6].name, 'Rebecca Day')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[7].name, 'Pepper Street')  # Todo (rugo) - Remove me !
+        self.assertEqual(ps[8].name, 'Urban Trends')  # Todo (rugo) - Remove me !
 
         # sort by model order
         qs = ps[:len(ps) // 2] + ps[len(ps) // 2:]

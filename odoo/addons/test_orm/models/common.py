@@ -87,6 +87,16 @@ class TestOrmMixedComputes(models.Model):
             record.compute_without_dependency = fields.Datetime.now()
 
 
+class TestOrmPartnerCategory(models.Model):
+    _name = 'test_orm.partner.category'
+    _description = 'Test ORM Partner Category'
+
+    name = fields.Char()
+    parent_id = fields.Many2one('test_orm.partner.category')
+    child_ids = fields.One2many('test_orm.partner.category', 'parent_id')
+    partner_ids = fields.Many2many('test_orm.partner', column1='category_id', column2='partner_id')
+
+
 class TestOrmPartner(models.Model):
     """
     Simplified model for partners. Having a specific model avoids all the
@@ -96,12 +106,16 @@ class TestOrmPartner(models.Model):
     _name = 'test_orm.partner'
     _description = 'Test ORM Partner'
 
+    def _default_category(self):
+        return self.env['test_orm.partner.category'].browse(self.env.context.get('category_id'))
+
     name = fields.Char()
     active = fields.Boolean(default=True)
     email = fields.Char()
     phone = fields.Char()
     function = fields.Char()
     website = fields.Char()
+    category_id = fields.Many2many('res.partner.category', column1='partner_id', column2='category_id', default=_default_category)
     parent_id = fields.Many2one('test_orm.partner')
     child_ids = fields.One2many('test_orm.partner', 'parent_id')
     country_id = fields.Many2one('test_orm.country')
