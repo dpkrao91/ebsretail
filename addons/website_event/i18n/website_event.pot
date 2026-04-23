@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.3a1\n"
+"Project-Id-Version: Odoo Server saas~19.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-12 18:36+0000\n"
-"PO-Revision-Date: 2026-03-12 18:36+0000\n"
+"POT-Creation-Date: 2026-04-23 10:25+0000\n"
+"PO-Revision-Date: 2026-04-23 10:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -336,11 +336,6 @@ msgid ""
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_1_answer_2
-msgid "A friend"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_sidebar_photos
 msgid "A past event"
 msgstr ""
@@ -405,11 +400,6 @@ msgid "All Events"
 msgstr ""
 
 #. module: website_event
-#: model:event.question,title:website_event.event_question_allergies
-msgid "Allergies"
-msgstr ""
-
-#. module: website_event
 #: model:ir.model.fields,help:website_event.field_event_event__website_menu
 msgid "Allows to display and manage event-specific menus on website."
 msgstr ""
@@ -459,12 +449,6 @@ msgid "Back to {{0}}"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_0_answer_1
-#: model:event.question.answer,name:website_event.event_question_about_2_answer_1
-msgid "Blog Post"
-msgstr ""
-
-#. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__breadcrumb_visible
 msgid "Breadcrumb Visible"
 msgstr ""
@@ -509,11 +493,6 @@ msgid "Close"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_1_answer_1
-msgid "Commercials"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_event_view_form
 #: model_terms:ir.ui.view,arch_db:website_event.event_type_view_form
 msgid "Community"
@@ -545,11 +524,6 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
 msgid "Confirm Registration"
-msgstr ""
-
-#. module: website_event
-#: model:event.question.answer,name:website_event.event_question_working_field_answer_0
-msgid "Consumers"
 msgstr ""
 
 #. module: website_event
@@ -616,12 +590,6 @@ msgid ""
 msgstr ""
 
 #. module: website_event
-#. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/event_searchbar_option_plugin.js:0
-msgid "Description"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.modal_ticket_registration
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
 msgid "Discard"
@@ -670,6 +638,11 @@ msgid "Download Tickets"
 msgstr ""
 
 #. module: website_event
+#: model_terms:ir.ui.view,arch_db:website_event.layout
+msgid "Drag blocks here to add them on all events"
+msgstr ""
+
+#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
 msgid "Enhance your architectural business and improve professional skills."
 msgstr ""
@@ -684,12 +657,6 @@ msgstr ""
 #. module: website_event
 #: model:ir.model.fields,field_description:website_event.field_event_event__community_menu_ids
 msgid "Event Community Menus"
-msgstr ""
-
-#. module: website_event
-#. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/event_searchbar_option_plugin.js:0
-msgid "Event Date"
 msgstr ""
 
 #. module: website_event
@@ -714,7 +681,7 @@ msgstr ""
 
 #. module: website_event
 #. odoo-javascript
-#: code:addons/website_event/static/src/website_builder/event_page_option_plugin.js:0
+#: code:addons/website_event/static/src/website_builder/event_page_option.xml:0
 msgid "Event Page"
 msgstr ""
 
@@ -803,6 +770,7 @@ msgstr ""
 #. odoo-javascript
 #. odoo-python
 #: code:addons/website_event/controllers/main.py:0
+#: code:addons/website_event/models/event_event.py:0
 #: code:addons/website_event/models/website.py:0
 #: code:addons/website_event/static/src/website_builder/dynamic_snippet_events_option.xml:0
 #: code:addons/website_event/static/src/website_builder/event_searchbar_option.xml:0
@@ -856,7 +824,7 @@ msgid "Filters"
 msgstr ""
 
 #. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+#: model_terms:ir.ui.view,arch_db:website_event.opt_event_share_block
 msgid ""
 "Find out what people see and say about this event, and join the "
 "conversation."
@@ -873,11 +841,6 @@ msgstr ""
 #: code:addons/website_event/static/src/website_builder/events_list_page_option.xml:0
 #: model_terms:ir.ui.view,arch_db:website_event.index_sidebar_follow_us
 msgid "Follow Us"
-msgstr ""
-
-#. module: website_event
-#: model_terms:ir.ui.view,arch_db:website_event.layout
-msgid "Following content will appear on all events."
 msgstr ""
 
 #. module: website_event
@@ -950,18 +913,6 @@ msgstr ""
 msgid ""
 "Honoring outstanding accomplishments, dedication, and impact across all "
 "fields."
-msgstr ""
-
-#. module: website_event
-#: model:event.question,title:website_event.event_question_about_us
-msgid "How did you hear about us?"
-msgstr ""
-
-#. module: website_event
-#: model:event.question,title:website_event.event_question_about_0
-#: model:event.question,title:website_event.event_question_about_1
-#: model:event.question,title:website_event.event_question_about_2
-msgid "How did you learn about this event?"
 msgstr ""
 
 #. module: website_event
@@ -1106,11 +1057,6 @@ msgid ""
 msgstr ""
 
 #. module: website_event
-#: model:event.question,title:website_event.event_question_meal_type
-msgid "Meal Type"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_entry_preview_data
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
 msgid ""
@@ -1131,11 +1077,6 @@ msgstr ""
 #. module: website_event
 #: model:ir.actions.act_window,name:website_event.website_event_menu_action
 msgid "Menus"
-msgstr ""
-
-#. module: website_event
-#: model:event.question.answer,name:website_event.event_question_meal_type_answer_0
-msgid "Mixed"
 msgstr ""
 
 #. module: website_event
@@ -1233,11 +1174,6 @@ msgid "Our Trainings"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_1_answer_0
-msgid "Our website"
-msgstr ""
-
-#. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_calendar_links
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
 msgid "Outlook"
@@ -1247,11 +1183,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_event/models/event_event.py:0
 msgid "Past Events"
-msgstr ""
-
-#. module: website_event
-#: model:event.question.answer,name:website_event.event_question_meal_type_answer_2
-msgid "Pastafarian"
 msgstr ""
 
 #. module: website_event
@@ -1301,12 +1232,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/events_list_page_option.xml:0
 msgid "Quotes"
-msgstr ""
-
-#. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_0_answer_2
-#: model:event.question.answer,name:website_event.event_question_about_2_answer_2
-msgid "Radio Ad"
 msgstr ""
 
 #. module: website_event
@@ -1423,11 +1348,6 @@ msgid "Remaining time before event starts (minutes)"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_working_field_answer_2
-msgid "Research"
-msgstr ""
-
-#. module: website_event
 #: model:ir.model.fields,help:website_event.field_event_event__website_id
 #: model:ir.model.fields,help:website_event.field_event_tag__website_id
 #: model:ir.model.fields,help:website_event.field_event_tag_category__website_id
@@ -1444,11 +1364,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_event.field_event_event__is_seo_optimized
 #: model:ir.model.fields,field_description:website_event.field_website_event_menu__is_seo_optimized
 msgid "SEO optimized"
-msgstr ""
-
-#. module: website_event
-#: model:event.question.answer,name:website_event.event_question_working_field_answer_1
-msgid "Sales"
 msgstr ""
 
 #. module: website_event
@@ -1492,7 +1407,7 @@ msgstr ""
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.index_topbar
-msgid "Search an event.."
+msgid "Search an event..."
 msgstr ""
 
 #. module: website_event
@@ -1530,7 +1445,7 @@ msgstr ""
 #. module: website_event
 #. odoo-javascript
 #: code:addons/website_event/static/src/website_builder/event_page_option.xml:0
-#: model_terms:ir.ui.view,arch_db:website_event.event_description_full
+#: model_terms:ir.ui.view,arch_db:website_event.opt_event_share_block
 msgid "Share"
 msgstr ""
 
@@ -1570,8 +1485,7 @@ msgid "Slots"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_about_0_answer_0
-#: model:event.question.answer,name:website_event.event_question_about_2_answer_0
+#: model_terms:ir.ui.view,arch_db:website_event.index_sidebar_follow_us
 msgid "Social Media"
 msgstr ""
 
@@ -1719,11 +1633,6 @@ msgid "Used when not being an url based menu"
 msgstr ""
 
 #. module: website_event
-#: model:event.question.answer,name:website_event.event_question_meal_type_answer_1
-msgid "Vegetarian"
-msgstr ""
-
-#. module: website_event
 #: model:ir.model.fields.selection,name:website_event.selection__event_event__website_visibility__link
 msgid "Via a Link"
 msgstr ""
@@ -1867,11 +1776,6 @@ msgid "Website opengraph image"
 msgstr ""
 
 #. module: website_event
-#: model:event.question,title:website_event.event_question_hockey_level
-msgid "What's your Hockey level?"
-msgstr ""
-
-#. module: website_event
 #: model:ir.model.fields,help:website_event.field_event_event__is_ongoing
 msgid "Whether event has begun"
 msgstr ""
@@ -1879,11 +1783,6 @@ msgstr ""
 #. module: website_event
 #: model:ir.model.fields,help:website_event.field_event_event__start_today
 msgid "Whether event is going to start today if still not ongoing"
-msgstr ""
-
-#. module: website_event
-#: model:event.question,title:website_event.event_question_working_field
-msgid "Which field are you working in?"
 msgstr ""
 
 #. module: website_event
