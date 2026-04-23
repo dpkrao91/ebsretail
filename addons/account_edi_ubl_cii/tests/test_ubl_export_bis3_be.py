@@ -17,6 +17,13 @@ class TestUblExportBis3BE(TestUblBis3Common, TestUblCiiBECommon):
         subfolder_format, _subfolder_document, subfolder_country = super().subfolders()
         return subfolder_format, 'invoice', subfolder_country
 
+    # def test_wipwip(self):
+    #     Pint = self.env['account.edi.ubl_pint']
+    #
+    #     Pint._add_node({'pint_key': 'invoice'})
+    #     Pint._add_node({'pint_key': 'credit_note'})
+    #     Pint._add_node({'pint_key': 'debit_note'})
+
     def test_invoice_item_description_name(self):
         tax_21 = self.percent_tax(21.0)
         product = self._create_product(

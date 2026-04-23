@@ -570,19 +570,47 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
 
     def _get_pint_model(self, vals):
         if (invoice := vals.get('invoice')) and invoice.move_type in ('out_invoice', 'out_refund'):
-            # vals['pint_keys'] = {"pint_invoice" if invoice.move_type == 'out_invoice' else "pint_credit_note"}
             return 'account.edi.ubl_pint_eu'
-        # if (invoice := vals.get('invoice')) and invoice.move_type == 'out_invoice':
-        #     return 'account.edi.ubl_pint_eu_invoice'
-        # elif (invoice := vals.get('invoice')) and invoice.move_type == 'out_refund':
-        #     return 'account.edi.ubl_pint_eu_credit_note'
         return 'account.edi.ubl_pint'
 
     def _resolve_pint_layer(self, vals, *args, **kwargs):
-        method_name = inspect.stack()[1][3]
-        pint_model = self._get_pint_model(vals)
-        pint_method = getattr(self.env[pint_model], method_name)
-        pint_method(vals, *args, **kwargs)
+        pint_method_name = inspect.stack()[1][3]
+        layer_name = self._get_pint_model(vals)
+        layer_model = self.env[layer_name]
+        doc_type = vals.get('pint_key')
+
+        # method_name = inspect.stack()[1][3]
+        # layer_model = self.env[model_name] or self
+
+        # Look for the method with matching metadata
+        for attr_name in dir(layer_model):
+            if attr_name == '_cache':
+                continue
+            try:
+                method = getattr(layer_model, attr_name)
+            except:
+                import logging;
+                from rich.pretty import install;
+                install();
+                logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+                breakpoint()
+            if (
+                    callable(method) and
+                    doc_type in getattr(method, '_pint_doc_types', []) and
+                    getattr(method, 'pint_method', None) == pint_method_name
+            ):
+                import logging;
+                from rich.pretty import install;
+                install();
+                logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+                breakpoint()
+                return method(vals, *args, **kwargs)
+
+        # print(f"No handler for {method_name} with type {doc_type}")
+        return None
+
+        # pint_method = getattr(self.env[pint_model], method_name)
+        # pint_method(vals, *args, **kwargs)
 
     def _ubl_add_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
