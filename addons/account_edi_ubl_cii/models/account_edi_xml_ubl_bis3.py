@@ -579,38 +579,20 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         layer_model = self.env[layer_name]
         doc_type = vals.get('pint_key')
 
-        # method_name = inspect.stack()[1][3]
-        # layer_model = self.env[model_name] or self
-
         # Look for the method with matching metadata
         for attr_name in dir(layer_model):
-            if attr_name == '_cache':
+            if not attr_name.startswith('_ubl_'):
                 continue
-            try:
-                method = getattr(layer_model, attr_name)
-            except:
-                import logging;
-                from rich.pretty import install;
-                install();
-                logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
-                breakpoint()
+            method = getattr(layer_model, attr_name)
+
             if (
                     callable(method) and
                     doc_type in getattr(method, '_pint_doc_types', []) and
                     getattr(method, 'pint_method', None) == pint_method_name
             ):
-                import logging;
-                from rich.pretty import install;
-                install();
-                logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
-                breakpoint()
                 return method(vals, *args, **kwargs)
 
-        # print(f"No handler for {method_name} with type {doc_type}")
-        return None
-
-        # pint_method = getattr(self.env[pint_model], method_name)
-        # pint_method(vals, *args, **kwargs)
+        return getattr(layer_model, pint_method_name)(vals, *args, **kwargs)
 
     def _ubl_add_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_pint

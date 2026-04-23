@@ -1095,6 +1095,11 @@ class AccountEdiXmlUBL20(models.AbstractModel):
         self._add_invoice_seller_supplier_party_nodes(document_node, vals)
 
         if vals['document_type'] == 'invoice':
+            import logging;
+            from rich.pretty import install;
+            install();
+            logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+            breakpoint()
             self._add_invoice_delivery_nodes(document_node, vals)
             self._add_invoice_payment_means_nodes(document_node, vals)
             self._add_invoice_payment_terms_nodes(document_node, vals)

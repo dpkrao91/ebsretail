@@ -12,7 +12,7 @@ from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
 )
 
 
-def pint_documents(method_name: str, doc_types: list[str]):
+def documents(method_name: str, doc_types: list[str]):
     assert len(doc_types) == 1 or len(doc_types) > 1 and method_name
 
     def decorator(func):
@@ -32,38 +32,6 @@ class AccountEdiUBLPint(models.AbstractModel):
     _name = "account.edi.ubl_pint"
     _inherit = 'account.edi.ubl'
     _description = "UBL PINT"
-
-    def _pint_dispatch(self, model_name, vals, *args, **kwargs):
-        doc_type = vals.get('pint_key')
-        method_name = inspect.stack()[1][3]
-        layer_model = self.env[model_name] or self
-
-        # Look for the method with matching metadata
-        for attr_name in dir(layer_model):
-            method = getattr(layer_model, attr_name)
-            if (
-                    callable(method) and
-                    doc_type in getattr(method, '_pint_doc_types', []) and
-                    getattr(method, 'pint_method', None) == method_name
-            ):
-                return method(vals, *args, **kwargs)
-
-        print(f"No handler for {method_name} with type {doc_type}")
-        return None
-
-    # def _add_node(self, vals):
-    #     self._pint_dispatch(vals)
-    #
-    # def _add_other_node(self, vals):
-    #     self._pint_dispatch(vals)
-    #
-    # @pint_documents('_add_node', ['invoice', 'credit_note'])
-    # def _add_node_general(self, vals):
-    #     print("_add_node_general")
-    #
-    # @pint_documents('_add_node', ['debit_note'])
-    # def _add_node_debit_node(self, vals):
-    #     print("_add_node_debit_node")
 
     # -------------------------------------------------------------------------
     # EXPORT: NODES
@@ -659,65 +627,72 @@ class AccountEdiUBLPint(models.AbstractModel):
     # EXPORT: Invoice & Credit Note layer
     # -------------------------------------------------------------------------
 
-    # def _ubl_add_id_node(self, vals):
-    #     self._pint_dispatch(vals)
-
-    @pint_documents('_ubl_add_id_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_id_node', ['invoice', 'credit_note'])
     def _ubl_add_id_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_id_node(vals)
         self._ubl_invoice_update_id_node(vals)
 
-    @pint_documents('_ubl_add_issue_date_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_issue_date_node', ['invoice', 'credit_note'])
     def _ubl_add_issue_date_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_issue_date_node(vals)
         self._ubl_invoice_update_issue_date_node(vals)
 
-    @pint_documents('_ubl_add_due_date_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_due_date_node', ['invoice', 'credit_note'])
     def _ubl_add_due_date_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_due_date_node(vals)
         self._ubl_invoice_update_due_date_node(vals)
 
-    @pint_documents('_ubl_add_invoice_type_code_node', ['pint_invoice'])
+    @documents('_ubl_add_invoice_type_code_node', ['invoice'])
     def _ubl_add_invoice_type_code_node_invoice(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_invoice_type_code_node(vals)
         vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 380
 
-    @pint_documents('_ubl_add_credit_note_type_code_node', ['pint_credit_note'])
+    @documents('_ubl_add_credit_note_type_code_node', ['credit_note'])
     def _ubl_add_credit_note_type_code_node_credit_note(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_credit_note_type_code_node(vals)
         vals['document_node']['cbc:CreditNoteTypeCode']['_text'] = 381
 
-    @pint_documents('_ubl_add_notes_nodes', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_notes_nodes', ['invoice', 'credit_note'])
     def _ubl_add_notes_nodes_base(self, vals):
         # DECORATES account.edi.ubl_pint
         self._ubl_add_notes_nodes(vals)
         self._ubl_invoice_update_notes_node(vals)
 
-    @pint_documents('_ubl_add_order_reference_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_order_reference_node', ['invoice', 'credit_note'])
     def _ubl_add_order_reference_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_order_reference_node(vals)
         self._ubl_invoice_update_order_reference_node(vals)
 
-    @pint_documents('_ubl_get_delivery_node_from_delivery_address', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_get_delivery_node_from_delivery_address', ['invoice', 'credit_note'])
     def _ubl_get_delivery_node_from_delivery_address_base(self, vals):
         # DECORATES account.edi.ubl
         node = super()._ubl_get_delivery_node_from_delivery_address(vals)
+        # import logging;
+        # from rich.pretty import install;
+        # install();
+        # logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+        # breakpoint()
         self._ubl_invoice_update_delivery_node_from_delivery_address(vals, node)
         return node
 
-    @pint_documents('_ubl_add_invoice_delivery_nodes', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_invoice_delivery_nodes', ['invoice', 'credit_note'])
     def _ubl_add_invoice_delivery_nodes_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_invoice_delivery_nodes(vals)
+        # import logging;
+        # from rich.pretty import install;
+        # install();
+        # logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+        # breakpoint()
         self._ubl_invoice_update_delivery_nodes(vals)
 
-    @pint_documents('_ubl_add_billing_reference_nodes', ['pint_credit_note'])
+    @documents('_ubl_add_billing_reference_nodes', ['credit_note'])
     def _ubl_add_billing_reference_nodes_credit_note(self, vals):
         # DECORATES account.edi.ubl
         # A group of business terms providing information on one or more preceding Invoices.
@@ -745,31 +720,31 @@ class AccountEdiUBLPint(models.AbstractModel):
                 }
             })
 
-    @pint_documents('_ubl_add_payment_means_nodes', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_payment_means_nodes', ['invoice', 'credit_note'])
     def _ubl_add_payment_means_nodes_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_payment_means_nodes(vals)
         self._ubl_invoice_update_add_payment_means_nodes(vals)
 
-    @pint_documents('_ubl_add_payment_terms_nodes', ['pint_invoice'])
+    @documents('_ubl_add_payment_terms_nodes', ['invoice'])
     def _ubl_add_payment_terms_nodes_invoice(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_payment_terms_nodes(vals)
         self._ubl_invoice_update_add_payment_terms_nodes(vals)
 
-    @pint_documents('_ubl_add_allowance_charge_nodes', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_allowance_charge_nodes', ['invoice', 'credit_note'])
     def _ubl_add_allowance_charge_nodes_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_allowance_charge_nodes(vals)
         self._ubl_invoice_update_add_allowance_charge_nodes(vals)
 
-    @pint_documents('_ubl_add_legal_monetary_total_payable_rounding_amount_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_legal_monetary_total_payable_rounding_amount_node', ['invoice', 'credit_note'])
     def _ubl_add_legal_monetary_total_payable_rounding_amount_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_legal_monetary_total_payable_rounding_amount_node(vals)
         self._ubl_invoice_update_legal_monetary_total_payable_rounding_amount_node(vals)
 
-    @pint_documents('_ubl_add_legal_monetary_total_prepaid_payable_amount_node', ['pint_invoice', 'pint_credit_note'])
+    @documents('_ubl_add_legal_monetary_total_prepaid_payable_amount_node', ['invoice', 'credit_note'])
     def _ubl_add_legal_monetary_total_prepaid_payable_amount_node_base(self, vals):
         # DECORATES account.edi.ubl
         super()._ubl_add_legal_monetary_total_prepaid_payable_amount_node(vals)

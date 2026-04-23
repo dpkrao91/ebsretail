@@ -1,5 +1,5 @@
 from odoo import models
-from odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint import pint_documents
+from odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint import documents
 
 
 class AccountEdiUblPintSelfbillingInvoice(models.AbstractModel):
@@ -20,14 +20,14 @@ class AccountEdiUblPintSelfbillingInvoice(models.AbstractModel):
         vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:selfbilling:01:1.0'
 
 #     @pint_keys('pint_invoice')
-    @pint_documents('_ubl_add_invoice_type_code_node', ['invoice'])
+    @documents('_ubl_add_invoice_type_code_node', ['invoice'])
     def _ubl_add_invoice_type_code_node_invoice(self, vals):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_invoice_type_code_node(vals)
         vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 389
 
 #     @pint_keys('pint_credit_note')
-    @pint_documents('_ubl_add_invoice_type_code_node', ['credit_note'])
+    @documents('_ubl_add_invoice_type_code_node', ['credit_note'])
     def _ubl_add_credit_note_type_code_node_credit_note(self, vals):
         # EXTENDS account.edi.ubl_pint_credit_note
         super()._ubl_add_credit_note_type_code_node(vals)
