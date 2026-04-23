@@ -1400,15 +1400,9 @@ class Website(models.CachedModel):
             # during the match of env['ir.http'], the website information was
             # added from the request.
             website_id = self.env.context.get('host_id')
-        else:
-            # The request is not currently accessible for this route; you must
-            # call the fallback which will be done with respect to the URL on
-            # the current thread.
-            website_id = self.env['ir.http']._get_host_id()
 
         if website_id not in existing_ids:
-            if fallback and existing_ids:
-                # TODO: check if we can remove it
+            if existing_ids:
                 website_id = existing_ids[0]
             else:
                 website_id = False
