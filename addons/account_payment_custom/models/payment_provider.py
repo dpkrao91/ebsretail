@@ -46,3 +46,10 @@ class PaymentProvider(models.Model):
                 ("state", "in", ("enabled", "test")),
             ], limit=1) > 0
             wire_transfer_cron.active = enable_wire_transfer_cron
+
+    def _get_code(self):
+        """Override of `payment` to consider the custom_mode as the code for 'wire_transfer'."""
+        res = super()._get_code()
+        if self.code == "custom" and self.custom_mode == "wire_transfer":
+            return self.custom_mode
+        return res
