@@ -95,7 +95,7 @@ class TestIndexMeta(TransactionCase):
         missing_table_objects = []
         for field_full_name, table_object in BTREE_INDEX_IGNORE_FIELDS.items():
             model_name, _, field_name = field_full_name.rpartition('.')
-            model = self.env[model_name]
+            model = self.registry[model_name]
             if field_name not in model._fields:
                 missing_fields.append(field_full_name)
                 continue
@@ -152,7 +152,7 @@ class TestIndex(TransactionCase):
         }
 
     def should_ignore(self, field: Many2one) -> bool:
-        model = self.env[field.model_name]
+        model = self.registry[field.model_name]
 
         is_tableless = not model._auto or model._abstract
         if is_tableless:
@@ -187,11 +187,10 @@ class TestIndex(TransactionCase):
     def test_enforce_index_on_one2many_inverse(self):
         """Ensure btree indexes are enforced on the stored inverse fields of One2many relations."""
         fields_to_index = set()
-        for model_name in self.env.registry:
-            model = self.env[model_name]
+        for model in self.registry.values():
             for field in model._fields.values():
                 if field.type == 'one2many' and field.inverse_name:
-                    comodel = self.env[field.comodel_name]
+                    comodel = self.registry[field.comodel_name]
                     inverse_field = comodel._fields.get(field.inverse_name).base_field
                     if inverse_field and not self.should_ignore(inverse_field):
                         fields_to_index.add(f"{inverse_field} (inverse of {field})")
@@ -226,7 +225,7 @@ class TestIndex(TransactionCase):
                 related_segments = related_segments[:-1]
 
             for segment_name in related_segments:
-                segment_field = self.env[model_name]._fields[segment_name].base_field
+                segment_field = self.registry[model_name]._fields[segment_name].base_field
                 if segment_field in visited:
                     break
 
@@ -245,8 +244,7 @@ class TestIndex(TransactionCase):
 
         fields_to_index: dict[str, set[str]] = defaultdict(set)
 
-        for model_name in self.env.registry:
-            model = self.env[model_name]
+        for model in self.registry.values():
             for field in model._fields.values():
                 if not field.related:
                     continue
