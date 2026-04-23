@@ -573,11 +573,19 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
             return 'account.edi.ubl_pint_eu'
         return 'account.edi.ubl_pint'
 
+    def _pint_add_values(self, vals, invoice):
+        super()._pint_add_values(vals, invoice)
+        vals['_pint_values']['model'] = self.env['account.edi.ubl_pint_eu']
+
     def _resolve_pint_layer(self, vals, *args, **kwargs):
         pint_method_name = inspect.stack()[1][3]
-        layer_name = self._get_pint_model(vals)
-        layer_model = self.env[layer_name]
-        doc_type = vals.get('pint_key')
+        # layer_name = self._get_pint_model(vals)
+        # layer_name = vals.get('pint_model', 'account.edi.ubl_pint')
+        # layer_model = self.env[layer_name]
+        # layer_model = vals.get('pint_model', self.env['account.edi.ubl_pint'])
+        # doc_type = vals.get('pint_key')
+        doc_type = vals['_pint_values']['doc_type']
+        layer_model = vals['_pint_values']['model']
 
         # Look for the method with matching metadata
         for attr_name in dir(layer_model):
@@ -588,7 +596,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
             if (
                     callable(method) and
                     doc_type in getattr(method, '_pint_doc_types', []) and
-                    getattr(method, 'pint_method', None) == pint_method_name
+                    getattr(method, '_pint_method', None) == pint_method_name
             ):
                 return method(vals, *args, **kwargs)
 

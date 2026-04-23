@@ -1,5 +1,7 @@
+import inspect
 import io
 import logging
+from functools import wraps
 
 from markupsafe import Markup
 
@@ -15,6 +17,31 @@ from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
 _logger = logging.getLogger(__name__)
 
 
+def dispatch_by_document(func):
+
+    @wraps(func)
+    def wrapper(self, vals, *args, **kwargs):
+        print(f"dispatch run, funcname {func.__name__}, current {vals.get('_pint_values', {}).get('current_method')}")
+        if (pint_vals := vals.get('_pint_values')) and pint_vals.get('current_method') != func.__name__:
+            doc_type = pint_vals['doc_type']
+            layer_model = pint_vals['model']
+            for attr_name in dir(layer_model):
+                if not attr_name.startswith('_ubl_'):
+                    continue
+                method = getattr(layer_model, attr_name)
+                if (
+                        callable(method) and
+                        doc_type in getattr(method, '_pint_doc_types', []) and
+                        getattr(method, '_pint_method', None) == func.__name__
+                ):
+                    pint_vals['current_method'] = func.__name__
+                    return method(vals, *args, **kwargs)
+
+        return func(self, vals, *args, **kwargs)
+
+    return wrapper
+
+
 class AccountEdiUBL(models.AbstractModel):
     _name = "account.edi.ubl"
     _inherit = 'account.edi.common'
@@ -23,6 +50,10 @@ class AccountEdiUBL(models.AbstractModel):
     # -------------------------------------------------------------------------
     # BASE LINES HELPERS
     # -------------------------------------------------------------------------
+
+    @dispatch_by_document
+    def _ubl_wipwip(self, vals):
+        print("Hello from", inspect.currentframe().f_code.co_name, vals)
 
     def _ubl_is_recycling_contribution_tax(self, tax_data):
         """ Indicate if the 'tax_data' passed as parameter is a recycling contribution tax.

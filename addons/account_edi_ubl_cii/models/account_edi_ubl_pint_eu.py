@@ -10,22 +10,22 @@ class AccountEdiUBLPintEU(models.AbstractModel):
     _inherit = 'account.edi.ubl_pint'
     _description = "UBL PINT EU"
 
-    @documents('_ubl_add_customization_id_node', ['invoice', 'credit_note'])
-    def _ubl_add_customization_id_node_base(self, vals):
+    @documents(['invoice', 'credit_note'])
+    def _ubl_add_customization_id_node__base(self, vals):
         # EXTENDS account.edi.ubl
         print("CALLED", inspect.currentframe().f_code.co_name)
         super()._ubl_add_customization_id_node(vals)
         vals['document_node']['cbc:CustomizationID']['_text'] = 'urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0'
 
-    @documents('_ubl_add_profile_id_node', ['invoice', 'credit_note'])
-    def _ubl_add_profile_id_node_base(self, vals):
+    @documents(['invoice', 'credit_note'])
+    def _ubl_add_profile_id_node__base(self, vals):
         # EXTENDS account.edi.ubl
         print("CALLED", inspect.currentframe().f_code.co_name)
         super()._ubl_add_profile_id_node(vals)
         vals['document_node']['cbc:ProfileID']['_text'] = 'urn:fdc:peppol.eu:2017:poacc:billing:01:1.0'
 
-    # @documents('_ubl_invoice_update_delivery_node_from_delivery_address', ['invoice', 'credit_note'])
-    def _ubl_invoice_update_delivery_node_from_delivery_address(self, vals, node):
+    @documents(['invoice', 'credit_note'])
+    def _ubl_invoice_update_delivery_node_from_delivery_address__base(self, vals, node):
         # EXTENDS account.edi.ubl_pint
         # Intracom delivery inside European area.
         print("CALLED", inspect.currentframe().f_code.co_name)
@@ -33,11 +33,11 @@ class AccountEdiUBLPintEU(models.AbstractModel):
         invoice = vals['invoice']
         customer = vals['customer']
         supplier = vals['supplier']
-        import logging;
-        from rich.pretty import install;
-        install();
-        logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
-        breakpoint()
+        # import logging;
+        # from rich.pretty import install;
+        # install();
+        # logging.getLogger('odoo.tests.common').setLevel(logging.ERROR);
+        # breakpoint()
         if (
             customer.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
             and supplier.country_id.code in EUROPEAN_ECONOMIC_AREA_COUNTRY_CODES
@@ -46,8 +46,8 @@ class AccountEdiUBLPintEU(models.AbstractModel):
             node['cbc:ActualDeliveryDate']['_text'] = invoice.invoice_date
         return node
 
-    # @documents('_ubl_invoice_update_add_payment_means_nodes', ['invoice', 'credit_note'])
-    def _ubl_invoice_update_add_payment_means_nodes(self, vals):
+    @documents(['invoice', 'credit_note'])
+    def _ubl_invoice_update_add_payment_means_nodes__base(self, vals):
         # EXTENDS account.edi.ubl_pint
         print("CALLED", inspect.currentframe().f_code.co_name)
         super()._ubl_invoice_update_add_payment_means_nodes(vals)
@@ -60,8 +60,8 @@ class AccountEdiUBLPintEU(models.AbstractModel):
                 node['cbc:PaymentMeansCode']['_text'] = 1
                 node['cbc:PaymentMeansCode']['name'] = 'unknown'
 
-    @documents('_ubl_add_billing_reference_nodes', ['credit_note'])
-    def _ubl_add_billing_reference_nodes_credit_note(self, vals):
+    @documents(['credit_note'])
+    def _ubl_add_billing_reference_nodes__credit_note(self, vals):
         # EXTENDS account.edi.xml.ubl_pint
         print("CALLED", inspect.currentframe().f_code.co_name)
         super()._ubl_add_billing_reference_nodes(vals)
