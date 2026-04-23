@@ -85,6 +85,8 @@ export class OrderWidget extends Component {
             if (currentPage === "product_list") {
                 const targetPage = this.selfOrder.hasPresets() ? "location" : "default";
                 this.router.navigate(targetPage);
+            } else if (currentPage === "cart" && this.selfOrder.currentOrder.unsentLines.length) {
+                this.router.navigate("product_list");
             } else {
                 this.router.back();
             }
