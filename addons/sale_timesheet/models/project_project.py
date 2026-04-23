@@ -2,6 +2,7 @@
 
 import ast
 import json
+from collections import defaultdict
 
 from odoo import api, fields, models
 from odoo.fields import Domain
@@ -123,19 +124,25 @@ class ProjectProject(models.Model):
     @api.depends('pricing_type', 'allow_timesheets', 'allow_billable', 'sale_line_employee_ids', 'sale_line_employee_ids.employee_id')
     def _compute_warning_employee_rate(self):
         projects = self.filtered(lambda p: p.allow_billable and p.allow_timesheets and p.pricing_type == 'employee_rate')
-        employees = self.env['account.analytic.line']._read_group(
-            [('task_id', 'in', projects.task_ids.ids), ('employee_id', '!=', False)],
+        employee_ids_to_check = projects.sale_line_employee_ids.employee_id.ids
+        employees_by_project = self.env['account.analytic.line']._read_group(
+            [('project_id', 'in', projects.ids), ('employee_id', 'in', employee_ids_to_check)],
             ['project_id'],
-            ['employee_id:array_agg'],
+            ['employee_id:array_agg_distinct'],
         )
-        dict_project_employee = {project.id: employee_ids for project, employee_ids in employees}
+        dict_project_employee = {project.id: set(employee_ids) for project, employee_ids in employees_by_project}
+        projects_by_warning = defaultdict(list)
         for project in projects:
-            project.warning_employee_rate = any(
-                x not in project.sale_line_employee_ids.employee_id.ids
-                for x in dict_project_employee.get(project.id, ())
+            warning_employee_rate = any(
+                x not in dict_project_employee.get(project.id, ())
+                for x in project.sale_line_employee_ids.employee_id.ids
             )
+            projects_by_warning[warning_employee_rate].append(project.id)
 
-        (self - projects).warning_employee_rate = False
+        projects_by_warning[False].extend((self - projects).ids)
+
+        for res, project_ids in projects_by_warning.items():
+            self.env['project.project'].browse(project_ids).warning_employee_rate = res
 
     @api.depends('sale_line_employee_ids.sale_line_id', 'sale_line_id')
     def _compute_partner_id(self):
