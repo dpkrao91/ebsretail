@@ -11,6 +11,7 @@ import { setElementContent } from '@web/core/utils/html';
 import { insertThousandsSep, formatFloat } from '@web/core/utils/numbers';
 import { renderToElement, renderToFragment } from '@web/core/utils/render';
 import { isEmail } from '@web/core/utils/strings';
+import { createElementWithContent } from '@web/core/utils/html';
 import { throttleForAnimation } from '@web/core/utils/timing';
 import { htmlEscape, markup } from '@odoo/owl';
 import wSaleUtils from '@website_sale/js/website_sale_utils';
@@ -344,6 +345,30 @@ export class ProductPage extends Interaction {
     }
 
     /**
+     * Update the documents section of the product page.
+     */
+    _updateDocumentsSection(productContainer, newDocumentsSection) {
+        const documentsSection = productContainer.querySelector('#product_documents');
+        if (documentsSection && newDocumentsSection) {
+            const newDocumentsSectionEl = createElementWithContent('div', newDocumentsSection);
+            documentsSection.before(...newDocumentsSectionEl.childNodes);
+            documentsSection.remove();
+            return;
+        }
+
+        if (documentsSection && !newDocumentsSection) {
+            documentsSection.remove();
+            return;
+        }
+
+        if (!documentsSection && newDocumentsSection) {
+            const productArticle = productContainer.querySelector('#product_details article');
+            const newDocumentsSectionEl = createElementWithContent('div', newDocumentsSection);
+            productArticle?.append(...newDocumentsSectionEl.childNodes);
+        }
+    }
+
+    /**
      * Toggles the disabled class on the parent element and the "add to cart" and "buy now" buttons
      * depending on whether the current combination is possible.
      *
@@ -385,9 +410,6 @@ export class ProductPage extends Interaction {
         }));
         if (combinationInfo.product_tags) {
             combinationInfo.product_tags = markup(combinationInfo.product_tags);
-        }
-        if (combinationInfo.out_of_stock_message) {
-            combinationInfo.out_of_stock_message = markup(combinationInfo.out_of_stock_message);
         }
         combinationInfo.packaging_selector = markup(combinationInfo.packaging_selector);
 
@@ -694,6 +716,7 @@ export class ProductPage extends Interaction {
         // Only update the images, tags and packaging selector if the product has changed.
         if (!combination.no_product_change) {
             this._updateProductImages(parent.closest('#product_detail_main'), combination.carousel);
+            this._updateDocumentsSection(parent.closest('#product_detail_main'), combination.documents);
             const productTags = parent.querySelector('.o_product_tags');
             productTags?.insertAdjacentHTML('beforebegin', htmlEscape(combination.product_tags));
             productTags?.remove();
