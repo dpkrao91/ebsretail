@@ -234,7 +234,24 @@ class IrAttachment(models.Model):
         # for each chunk.
         checked = 0
         removed = 0
+        gc_suffix = '___gc'
+        remove_fnames = set()
         for name_pairs in split_every(self.env.cr.IN_MAX, name_pair_gen):
+            # check if we have files in the race condition check
+            for fname, check_file in name_pairs:
+                if check_file.endswith(gc_suffix):
+                    # means we have crashed after moving a file to the GC area
+                    # restore the file; this should be a rare event
+                    try:
+                        os.path.rename(check_file, fname.removesuffix(gc_suffix))
+                        remove_fnames.add(fname)
+                    except OSError:
+                        _logger.debug("_file_gc: restore GC file %s failed", fname)
+            if remove_fnames:
+                name_pairs = [p for p in name_pairs if p[0] not in remove_fnames]
+                if not name_pairs:
+                    continue
+
             # determine which files to keep among the checklist
             whitelist = {fname for fname, in self.env.execute_query(
                 SQL("SELECT store_fname FROM ir_attachment WHERE store_fname IN %s", tuple(p for p, _ in name_pairs)))
@@ -245,17 +262,21 @@ class IrAttachment(models.Model):
             for fname, check_file in name_pairs:
                 if fname not in whitelist:
                     full_path = self._full_path(fname)
+                    rm_path = check_file + gc_suffix
                     try:
-                        # XXX not enough, race condition on FS
-                        if os.path.getmtime(check_file) > limit_time:
-                            # checklist was updated between listing it and now, GC later
-                            checked -= 1
-                            continue
-                        os.unlink(full_path)
-                        _logger.debug("_file_gc unlinked %s", full_path)
-                        removed += 1
+                        # move and unlink the file in 2 steps to avoid race condition
+                        # where another worker would touch the check file while we are deleting
+                        os.replace(full_path, rm_path)
                     except OSError:
                         _logger.info("_file_gc could not unlink %s", full_path, exc_info=True)
+                    else:
+                        if os.path.getmtime(check_file) > limit_time:
+                            # checklist was updated between listing it and now, restore the file
+                            os.replace(rm_path, full_path)
+                            continue
+                        os.unlink(rm_path)
+                        removed += 1
+                        _logger.debug("_file_gc unlinked %s", full_path)
                 try:
                     os.unlink(check_file)
                 except OSError:
