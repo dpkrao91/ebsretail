@@ -146,7 +146,7 @@
             <field name="arch" type="xml">
                 <list string="Employees" sample="1" expand="context.get('expand', False)">
                     <field name="name"/>
-                    <field name="work_phone" class="o_force_ltr"/>
+                    <field name="work_phone" widget="phone"/>
                     <field name="work_email"/>
                     <field name="company_id" groups="base.group_multi_company"/>
                     <field name="department_id"/>
