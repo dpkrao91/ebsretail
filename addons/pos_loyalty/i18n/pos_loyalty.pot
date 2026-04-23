@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.3a1\n"
+"Project-Id-Version: Odoo Server saas~19.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-12 18:36+0000\n"
-"PO-Revision-Date: 2026-03-12 18:36+0000\n"
+"POT-Creation-Date: 2026-04-23 10:14+0000\n"
+"PO-Revision-Date: 2026-04-23 10:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -35,16 +35,6 @@ msgstr ""
 msgid ""
 "%s: %s\n"
 "Balance: %s"
-msgstr ""
-
-#. module: pos_loyalty
-#: model:loyalty.program,name:pos_loyalty.15_pc_on_next_order
-msgid "15% on next order"
-msgstr ""
-
-#. module: pos_loyalty
-#: model:loyalty.reward,description:pos_loyalty.15_pc_on_next_order_reward
-msgid "15% on your order"
 msgstr ""
 
 #. module: pos_loyalty
@@ -166,11 +156,6 @@ msgid "Coupon"
 msgstr ""
 
 #. module: pos_loyalty
-#: model:loyalty.program,portal_point_name:pos_loyalty.15_pc_on_next_order
-msgid "Coupon point(s)"
-msgstr ""
-
-#. module: pos_loyalty
 #: model:ir.model,website_form_label:pos_loyalty.model_res_partner
 msgid "Create a Customer"
 msgstr ""
@@ -200,6 +185,7 @@ msgid "Discount & Loyalty"
 msgstr ""
 
 #. module: pos_loyalty
+#: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__display_name
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__display_name
@@ -249,11 +235,6 @@ msgid "Expiration"
 msgstr ""
 
 #. module: pos_loyalty
-#: model:loyalty.reward,description:pos_loyalty.loyalty_program_reward
-msgid "Free Product - Simple Pen"
-msgstr ""
-
-#. module: pos_loyalty
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "Gift Card"
@@ -277,6 +258,7 @@ msgid "How many point this reward cost on the coupon."
 msgstr ""
 
 #. module: pos_loyalty
+#: model:ir.model.fields,field_description:pos_loyalty.field_account_move_line__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_barcode_rule__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_card__id
 #: model:ir.model.fields,field_description:pos_loyalty.field_loyalty_mail__id
@@ -330,6 +312,11 @@ msgid "Is Reward Line"
 msgstr ""
 
 #. module: pos_loyalty
+#: model:ir.model,name:pos_loyalty.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_mail
 msgid "Loyalty Communication"
 msgstr ""
@@ -340,13 +327,7 @@ msgid "Loyalty Coupon"
 msgstr ""
 
 #. module: pos_loyalty
-#: model:loyalty.program,portal_point_name:pos_loyalty.loyalty_program
-msgid "Loyalty Points"
-msgstr ""
-
-#. module: pos_loyalty
 #: model:ir.model,name:pos_loyalty.model_loyalty_program
-#: model:loyalty.program,name:pos_loyalty.loyalty_program
 msgid "Loyalty Program"
 msgstr ""
 
@@ -558,11 +539,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/pos_loyalty/static/src/app/screens/product_screen/order_summary/order_summary.js:0
 msgid "Sell/Manage physical gift card"
-msgstr ""
-
-#. module: pos_loyalty
-#: model:product.template,name:pos_loyalty.simple_pen_product_template
-msgid "Simple Pen"
 msgstr ""
 
 #. module: pos_loyalty

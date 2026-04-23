@@ -4,26 +4,16 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.3a1\n"
+"Project-Id-Version: Odoo Server saas~19.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-12 18:37+0000\n"
-"PO-Revision-Date: 2026-03-12 18:37+0000\n"
+"POT-Creation-Date: 2026-04-23 10:17+0000\n"
+"PO-Revision-Date: 2026-04-23 10:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
-
-#. module: project_purchase
-#: model:product.template,name:project_purchase.product_product_bricks_product_template
-msgid "Bricks"
-msgstr ""
-
-#. module: project_purchase
-#: model:product.template,name:project_purchase.product_product_cement_product_template
-msgid "Cement"
-msgstr ""
 
 #. module: project_purchase
 #: model:ir.model.fields,field_description:project_purchase.field_project_project__display_name
@@ -76,9 +66,4 @@ msgstr ""
 #: model:ir.embedded.actions,name:project_purchase.project_embedded_action_purchase_orders_dashboard
 #: model_terms:ir.ui.view,arch_db:project_purchase.project_view_form_inherit_project_purchase
 msgid "Purchase Orders"
-msgstr ""
-
-#. module: project_purchase
-#: model:product.template,name:project_purchase.product_product_sand_product_template
-msgid "Sand"
 msgstr ""
