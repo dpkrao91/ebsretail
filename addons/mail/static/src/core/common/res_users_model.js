@@ -24,6 +24,8 @@ export class ResUsers extends ImStatusMixin {
     share;
     /** @type {boolean} */
     active;
+    /** @type {string} */
+    status_message;
     /** @type {ReturnType<import("@odoo/owl").markup>|string|undefined} */
     signature = fields.Html(undefined);
 
