@@ -568,151 +568,153 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
     # EXPORT: PINT LAYER
     # -------------------------------------------------------------------------
 
-    def _get_pint_model(self, vals):
-        if (invoice := vals.get('invoice')) and invoice.move_type in ('out_invoice', 'out_refund'):
-            return 'account.edi.ubl_pint_eu'
-        return 'account.edi.ubl_pint'
+    # def _get_pint_model(self, vals):
+    #     if (invoice := vals.get('invoice')) and invoice.move_type in ('out_invoice', 'out_refund'):
+    #         return 'account.edi.ubl_pint_eu'
+    #     return 'account.edi.ubl_pint'
 
     def _pint_add_values(self, vals, invoice):
+        # EXTEND account.edi.ubl_pint
         super()._pint_add_values(vals, invoice)
-        vals['_pint_values']['model'] = self.env['account.edi.ubl_pint_eu']
+        if (invoice := vals.get('invoice')) and invoice.move_type in ('out_invoice', 'out_refund'):
+            vals['_pint_values']['model'] = self.env['account.edi.ubl_pint_eu']
 
-    def _resolve_pint_layer(self, vals, *args, **kwargs):
-        pint_method_name = inspect.stack()[1][3]
-        # layer_name = self._get_pint_model(vals)
-        # layer_name = vals.get('pint_model', 'account.edi.ubl_pint')
-        # layer_model = self.env[layer_name]
-        # layer_model = vals.get('pint_model', self.env['account.edi.ubl_pint'])
-        # doc_type = vals.get('pint_key')
-        doc_type = vals['_pint_values']['doc_type']
-        layer_model = vals['_pint_values']['model']
+    # def _resolve_pint_layer(self, vals, *args, **kwargs):
+    #     pint_method_name = inspect.stack()[1][3]
+    #     # layer_name = self._get_pint_model(vals)
+    #     # layer_name = vals.get('pint_model', 'account.edi.ubl_pint')
+    #     # layer_model = self.env[layer_name]
+    #     # layer_model = vals.get('pint_model', self.env['account.edi.ubl_pint'])
+    #     # doc_type = vals.get('pint_key')
+    #     doc_type = vals['_pint_values']['doc_type']
+    #     layer_model = vals['_pint_values']['model']
+    #
+    #     # Look for the method with matching metadata
+    #     for attr_name in dir(layer_model):
+    #         if not attr_name.startswith('_ubl_'):
+    #             continue
+    #         method = getattr(layer_model, attr_name)
+    #
+    #         if (
+    #                 callable(method) and
+    #                 doc_type in getattr(method, '_pint_doc_types', []) and
+    #                 getattr(method, '_pint_method', None) == pint_method_name
+    #         ):
+    #             return method(vals, *args, **kwargs)
+    #
+    #     return getattr(layer_model, pint_method_name)(vals, *args, **kwargs)
 
-        # Look for the method with matching metadata
-        for attr_name in dir(layer_model):
-            if not attr_name.startswith('_ubl_'):
-                continue
-            method = getattr(layer_model, attr_name)
-
-            if (
-                    callable(method) and
-                    doc_type in getattr(method, '_pint_doc_types', []) and
-                    getattr(method, '_pint_method', None) == pint_method_name
-            ):
-                return method(vals, *args, **kwargs)
-
-        return getattr(layer_model, pint_method_name)(vals, *args, **kwargs)
-
-    def _ubl_add_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_issue_date_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_due_date_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_invoice_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_credit_note_type_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_notes_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_document_currency_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_tax_currency_code_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_buyer_reference_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_order_reference_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_billing_reference_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_invoice_delivery_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals, partner_bank)
-
-    def _ubl_add_payment_means_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_payment_terms_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_allowance_charge_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_legal_monetary_total_prepaid_payable_amount_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_invoiced_quantity_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_credited_quantity_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_allowance_charge_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_extension_amount_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_period_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_pricing_reference_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_tax_totals_nodes(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_item_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_line_price_node(self, vals):
-        # EXTENDS account.edi.xml.ubl
-        self._resolve_pint_layer(vals)
+    # def _ubl_add_id_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_issue_date_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_due_date_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_invoice_type_code_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_credit_note_type_code_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_notes_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_document_currency_code_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_tax_currency_code_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_buyer_reference_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_order_reference_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_billing_reference_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_invoice_delivery_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank(self, vals, partner_bank):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals, partner_bank)
+    #
+    # def _ubl_add_payment_means_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_payment_terms_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_allowance_charge_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_legal_monetary_total_payable_rounding_amount_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_legal_monetary_total_prepaid_payable_amount_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_id_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_invoiced_quantity_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_credited_quantity_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_allowance_charge_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_extension_amount_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_period_nodes(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_pricing_reference_node(self, vals):
+    #     # EXTENDS account.edi.xml.ubl
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_tax_totals_nodes(self, vals):
+    #     # EXTENDS account.edi.xml.ubl
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_item_node(self, vals):
+    #     # EXTENDS account.edi.xml.ubl
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_line_price_node(self, vals):
+    #     # EXTENDS account.edi.xml.ubl
+    #     self._resolve_pint_layer(vals)
 
     # -------------------------------------------------------------------------
     # EXPORT: BIS3 LAYER
@@ -722,13 +724,13 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # Overridden in `account_peppol_selfbilling`
         return False
 
-    def _ubl_add_customization_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
-
-    def _ubl_add_profile_id_node(self, vals):
-        # EXTENDS account.edi.xml.ubl_pint
-        self._resolve_pint_layer(vals)
+    # def _ubl_add_customization_id_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
+    #
+    # def _ubl_add_profile_id_node(self, vals):
+    #     # EXTENDS account.edi.ubl_pint
+    #     self._resolve_pint_layer(vals)
 
     def _add_invoice_accounting_supplier_party_nodes(self, document_node, vals):
         # OVERRIDE

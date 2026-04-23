@@ -18,13 +18,13 @@ class AccountEdiXmlUBLHR(models.AbstractModel):
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
 
-    def _get_pint_model(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        target = super()._get_pint_model(vals)
-        return {
-            'account.edi.ubl_pint_invoice': 'account.edi.ubl_pint_hr_invoice',
-            'account.edi.ubl_pint_credit_note': 'account.edi.ubl_pint_hr_credit_note',
-        }.get(target, target)
+    # def _get_pint_model(self, vals):
+    #     # EXTENDS account.edi.xml.ubl_bis3
+    #     target = super()._get_pint_model(vals)
+    #     return {
+    #         'account.edi.ubl_pint_invoice': 'account.edi.ubl_pint_hr_invoice',
+    #         'account.edi.ubl_pint_credit_note': 'account.edi.ubl_pint_hr_credit_note',
+    #     }.get(target, target)
 
     def _get_document_template(self, vals):
         ext_template = {

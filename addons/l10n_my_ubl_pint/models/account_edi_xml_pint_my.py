@@ -122,9 +122,9 @@ class AccountEdiXmlUBLPINTMY(models.AbstractModel):
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
 
-    def _get_pint_model(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        return 'account.edi.ubl_pint_my'
+    # def _get_pint_model(self, vals):
+    #     # EXTENDS account.edi.xml.ubl_bis3
+    #     return 'account.edi.ubl_pint_my'
 
     def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
         # EXTENDS account.edi.ubl_pint

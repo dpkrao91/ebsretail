@@ -8,11 +8,16 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
         # At the moment, self-billing is only supported for BIS3.
         return self._name == 'account.edi.xml.ubl_bis3'
 
-    def _get_pint_model(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
+    # def _get_pint_model(self, vals):
+    #     # EXTENDS account.edi.xml.ubl_bis3
+    #     if vals['process_type'] == 'selfbilling' and vals['document_type'] in ('invoice', 'credit_note'):
+    #         return 'account.edi.ubl_pint_selfbilling'
+    #     return super()._get_pint_model(vals)
+
+    def _pint_add_values(self, vals, invoice):
+        super()._pint_add_values(vals, invoice)
         if vals['process_type'] == 'selfbilling' and vals['document_type'] in ('invoice', 'credit_note'):
-            return 'account.edi.ubl_pint_selfbilling'
-        return super()._get_pint_model(vals)
+            vals['_pint_values']['model'] = self.env['account.edi.ubl_pint_selfbilling']
 
     def _add_invoice_config_vals(self, vals):
         # EXTENDS account.edi.ubl_bis3

@@ -148,9 +148,9 @@ class AccountEdiXmlUBLRO(models.AbstractModel):
     # EXPORT: New (dict_to_xml) helpers
     # -------------------------------------------------------------------------
 
-    def _get_pint_model(self, vals):
-        # EXTENDS account.edi.xml.ubl_bis3
-        return 'account.edi.ubl_pint_eu_ro'
+    # def _get_pint_model(self, vals):
+    #     # EXTENDS account.edi.xml.ubl_bis3
+    #     return 'account.edi.ubl_pint_eu_ro'
 
     def _ubl_get_partner_address_node(self, vals, partner):
         # EXTENDS account.edi.xml.ubl_bis3

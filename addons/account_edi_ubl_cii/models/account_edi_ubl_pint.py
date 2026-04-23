@@ -4,6 +4,7 @@ from functools import wraps
 from stdnum.be import vat as be_vat
 
 from odoo import _, models
+from odoo.addons.account_edi_ubl_cii.models.account_edi_ubl import dispatch_by_document
 from odoo.tools import formatLang, html2plaintext, NON_BREAKING_SPACE
 
 from odoo.addons.account_edi_ubl_cii.models.account_edi_common import (
@@ -34,23 +35,11 @@ class AccountEdiUBLPint(models.AbstractModel):
     _inherit = 'account.edi.ubl'
     _description = "UBL PINT"
 
-    @documents(['invoice', 'credit_note'])
-    def _ubl_wipwip__base(self, vals):
-        print("Hello from", inspect.currentframe().f_code.co_name, vals)
-        super()._ubl_wipwip(vals)
-
-    @documents(['debit_note'])
-    def _ubl_wipwip__callsuper(self, vals):
-        print("Hello from", inspect.currentframe().f_code.co_name, vals)
-        super()._ubl_wipwip(vals)
-        print("that' one now two")
-        super()._ubl_wipwip(vals)
-        print("works?")
-
     # -------------------------------------------------------------------------
     # EXPORT: NODES
     # -------------------------------------------------------------------------
 
+    @dispatch_by_document
     def _ubl_add_notes_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl
         # [ibr-sr-51]-Note (ibt-022) MUST occur maximum once
@@ -486,6 +475,7 @@ class AccountEdiUBLPint(models.AbstractModel):
             if so_names:
                 order_ref_node['cbc:SalesOrderID']['_text'] = ",".join(so_names)
 
+    @dispatch_by_document
     def _ubl_invoice_update_delivery_node_from_delivery_address(self, vals, node):
         invoice = vals['invoice']
         if invoice.delivery_date:
@@ -543,6 +533,7 @@ class AccountEdiUBLPint(models.AbstractModel):
             payable_rounding_amount_node['_text'] = FloatFmt(payable_rounding_amount, min_dp=currency.decimal_places)
             payable_rounding_amount_node['currencyID'] = currency.name
 
+    @dispatch_by_document
     def _ubl_invoice_update_add_payment_means_nodes(self, vals):
         invoice = vals['invoice']
         nodes = vals['document_node']['cac:PaymentMeans']
