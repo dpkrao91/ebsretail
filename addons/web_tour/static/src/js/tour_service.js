@@ -230,6 +230,10 @@ export class TourService {
             return;
         }
 
+        if (!tour.steps.length) {
+            return;
+        }
+
         tour.steps.forEach((step) => this.validateStep(step));
 
         if (tourConfig.mode === "auto") {
