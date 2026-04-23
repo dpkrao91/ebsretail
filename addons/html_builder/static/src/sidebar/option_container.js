@@ -1,6 +1,6 @@
 import { useExternalListener, useRef } from "@web/owl2/utils";
 import { getSnippetName, useOptionsSubEnv } from "@html_builder/utils/utils";
-import { onWillStart, onWillUpdateProps } from "@odoo/owl";
+import { onMounted, onWillStart, onWillUpdateProps } from "@odoo/owl";
 import { user } from "@web/core/user";
 import { useService } from "@web/core/utils/hooks";
 import { useOperation } from "../core/operation_plugin";
@@ -26,6 +26,7 @@ export class OptionsContainer extends BaseOptionComponent {
         containerTopButtons: { type: Array },
         containerTitle: { type: Object, optional: true },
         headerMiddleButtons: { type: Array, optional: true },
+        highlight: { type: Boolean, optional: true },
     };
     static defaultProps = {
         toggleOverlayPreview: () => {},
@@ -59,6 +60,16 @@ export class OptionsContainer extends BaseOptionComponent {
         });
         onWillUpdateProps(async (nextProps) => {
             this.options = await this.filterAccessGroup(nextProps.options);
+        });
+        onMounted(() => {
+            if (this.props.highlight) {
+                this.rootRef.el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                this.rootRef.el?.classList.add("o-options-container-highlight");
+                setTimeout(
+                    () => this.rootRef.el?.classList.remove("o-options-container-highlight"),
+                    2000
+                );
+            }
         });
     }
 

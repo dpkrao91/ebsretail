@@ -8,7 +8,8 @@ export class DesignTab extends Component {
     static components = { OptionsContainer };
     static props = {
         colorPresetToShow: { optional: true },
-        shadowSizeToShow: { optional: true },
+        targetRowId: { optional: true },
+        targetContainerId: { optional: true },
     };
 
     setup() {
