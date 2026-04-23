@@ -1,3 +1,4 @@
+import { delay } from "@web/core/utils/concurrency";
 import {
     clickOnSnippet,
     insertSnippet,
@@ -70,7 +71,15 @@ registerWebsitePreviewTour(
             trigger: ":iframe #wrap .s_cover .row > :first-child",
             run: "click",
         },
-        removeSelectedBlock(),
+        // Use hidden state to avoid clicking while overlay is still rendering
+        {
+            trigger: ".o_customize_tab .oe_snippet_remove",
+            run: async (action) => {
+                await delay(200);
+                await action.click();
+            },
+        },
+        // removeSelectedBlock(),
         {
             content: "Check that #wrap is empty",
             trigger: ":iframe #wrap:empty",
