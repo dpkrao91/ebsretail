@@ -9,7 +9,7 @@ import logging
 import typing
 from collections import defaultdict, deque
 from collections.abc import Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import UTC
 from pprint import pformat
 from weakref import ref as weakref
@@ -854,8 +854,13 @@ class Transaction:
         may have changed!
         """
         # get the registry and rebuild the stack of states
-        self._reset_registry_change()
-        self.registry = Registry(self.registry.db_name)
+        new_registry = Registry(self.registry.db_name)
+        if self.registry is new_registry:
+            self._reset_registry_change()
+        else:
+            self.registry = new_registry
+            self._registry_invalidated = 0
+        # the registry sequence can change during testing, always copy it
         self._registry_sequence = self.registry.registry_sequence
         self._state_stack__ = [
             TransactionState(
@@ -884,9 +889,9 @@ class Transaction:
             self.reset()
             return
         cr = env.cr
-        cr.flush()  # first flush remaining changes
+        cr.flush()  # flush remaining changes
 
-        # TODO move cache invalidation to transaction
+        # Signal changes
         names = set()
         if self._registry_invalidated:
             names.add('registry')
@@ -897,24 +902,25 @@ class Transaction:
         registry._signal_changes(cr, names)
         registry.cache_invalidated.clear()
 
-        yield
-
-        # We can skip registry reuilding here... TODO why?
-        self._registry_invalidated = 0
-        if cr.postcommit:
-            # We have postcommit hooks, which can use the current cursor,
-            # so reset the transaction before running hooks; generally, the
-            # hook uses a new cursor. Since it uses a new cursor, rollback our
-            # cursor after the postcommit hook has been done to see changes.
-            # To reproduce, install l10n_be,l10n_us_1099 with demo data.
-            self.reset()
-        elif cr._closing:
-            # we are closing the cursor, just a quick clean-up
-            self.clear()
+        # Propagate the cache to the registry after the commit.
+        # We lock the registry so that another transaction cannot start checking
+        # signaling between the commit and the push of the caches.
+        if self._registry_invalidated:
+            lock = registry._lock
         else:
-            # if not closing, reset the cursor entirely
-            # skip resetting the registry because the transaction should
-            # re-setup the registry correctly
+            lock = nullcontext()
+        with lock:
+            # commit
+            yield
+
+            # Reset registry
+            if self._registry_invalidated:
+                # Skip resetting the registry because the transaction should
+                # re-setup the registry correctly
+                self._registry_invalidated = 0
+                if self.registry.ready:
+                    # Reload the registry now
+                    Registry.new(self.registry.db_name)
             self.reset()
 
     @contextmanager
