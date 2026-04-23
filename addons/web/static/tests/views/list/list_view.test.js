@@ -20825,6 +20825,37 @@ test(`column tag: Tab/Shift+Tab navigation through column_group`, async () => {
     expect(`.o_selected_row td[name='int_field'] [name='bar'] input`).toBeFocused();
 });
 
+test(`column tag: optional attribute on sub-fields shows/hides individual sub-fields`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <field name="foo"/>
+                <column>
+                    <field name="int_field"/>
+                    <field name="date" optional="hide"/>
+                </column>
+            </list>
+        `,
+    });
+
+    // Column is always shown; only the optional sub-field is hidden
+    expect(`thead th:not(.o_list_record_selector)`).toHaveCount(3);
+    expect(`tbody tr:eq(0) td:not(.o_list_record_selector)`).toHaveCount(3);
+    // Only int_field is visible inside the column group cell
+    expect(
+        `tbody tr:eq(0) td:not(.o_list_record_selector):eq(1) .o_column_group_field`
+    ).toHaveCount(1);
+
+    // Toggle date on via the optional columns dropdown
+    await contains(`table .o_optional_columns_dropdown .dropdown-toggle`).click();
+    await contains(`.o-dropdown-item`).click();
+    expect(
+        `tbody tr:eq(0) td:not(.o_list_record_selector):eq(1) .o_column_group_field`
+    ).toHaveCount(2);
+});
+
 test(`x2many list: create control supports hotkey`, async () => {
     Foo._records[0].o2m = [1];
 

@@ -664,6 +664,20 @@ export class ListRenderer extends Component {
                 }
             }
         }
+        for (const col of this.allColumns) {
+            if (col.type !== "column_group" || this.evalColumnInvisible(col.column_invisible)) {
+                continue;
+            }
+            for (const subField of col.fields) {
+                if (subField.optional) {
+                    optionalFields.push({
+                        label: subField.label,
+                        name: subField.name,
+                        value: this.optionalActiveFields[subField.name],
+                    });
+                }
+            }
+        }
         if (optionalFields.length) {
             return [{ optionalFields }, ...Object.values(propertyGroups)];
         }
@@ -671,8 +685,16 @@ export class ListRenderer extends Component {
     }
 
     get hasOptionalFields() {
-        return this.allColumns.some(
-            (col) => col.optional && !this.evalColumnInvisible(col.column_invisible)
+        return (
+            this.allColumns.some(
+                (col) => col.optional && !this.evalColumnInvisible(col.column_invisible)
+            ) ||
+            this.allColumns.some(
+                (col) =>
+                    col.type === "column_group" &&
+                    !this.evalColumnInvisible(col.column_invisible) &&
+                    col.fields.some((f) => f.optional)
+            )
         );
     }
 
@@ -1208,9 +1230,12 @@ export class ListRenderer extends Component {
 
     computeOptionalActiveFields() {
         const localStorageValue = browser.localStorage.getItem(this.keyOptionalFields);
-        const optionalColumn = this.allColumns.filter(
-            (col) => col.type === "field" && col.optional
-        );
+        const optionalColumn = [
+            ...this.allColumns.filter((col) => col.optional),
+            ...this.allColumns
+                .filter((col) => col.type === "column_group")
+                .flatMap((col) => col.fields.filter((f) => f.optional)),
+        ];
         const optionalActiveFields = {};
         if (localStorageValue !== null) {
             const localStorageOptionalActiveFields = localStorageValue.split(",");

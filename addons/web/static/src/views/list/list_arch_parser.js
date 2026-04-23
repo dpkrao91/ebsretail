@@ -162,7 +162,7 @@ export class ListArchParser {
                             ...fieldInfo,
                             id: `column_${nextId++}`,
                             className: child.getAttribute("class"),
-                            optional: false,
+                            optional: child.getAttribute("optional") || false,
                             type: "field",
                             fieldType: fieldInfo.type,
                             hasLabel: false,
