@@ -37,13 +37,6 @@ class SaleOrder(models.Model):
             )
         super(SaleOrder, self - in_store_orders)._compute_fiscal_position_id()
 
-    def _get_free_qty(self, product):
-        """Override of `website_sale_stock` to consider the maximum available quantity across
-        all in-store warehouses when no delivery method is set on the order yet."""
-        if self.website_id.warehouse_id and self.website_id.in_store_dm_id and not self.carrier_id:
-            return self.website_id.sudo()._get_max_in_store_product_available_qty(product)
-        return super()._get_free_qty(product)
-
     def _set_delivery_method(self, delivery_method, rate=None):
         """Override of `website_sale` to recompute warehouse and fiscal position when a new
         delivery method is not in-store anymore."""
@@ -91,13 +84,12 @@ class SaleOrder(models.Model):
         ready = super()._is_cart_ready_for_delivery()
 
         in_store = self.carrier_id.delivery_type == "in_store"
-        if in_store and not self.pickup_location_data:
+        if in_store and not self.partner_shipping_id.pickup_location_data:
             self._add_blocking_alert(self.env._("Please choose a store to collect your order."))
             return False
 
-        # `website_sale_stock` overrides `_is_cart_ready_for_checkout` to checks stock in all
-        # available warehouses on the website (store warehouses included); this checks for the
-        # selected warehouse/store only.
+        # `_is_cart_ready_for_checkout` to checks stock in all available warehouses on the website
+        # (store warehouses included); this checks for the selected warehouse/store only.
         wh_id = self.warehouse_id.id if in_store else self._get_shop_warehouse_id()
         if wh_id and not self._is_in_stock(wh_id, add_alerts=True):
             self._add_blocking_alert(

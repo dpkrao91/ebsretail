@@ -182,8 +182,8 @@ class SaleOrderLine(models.Model):
         )
 
     def _check_availability(self):
-        """Check the current order line is available on the website, meaning there is sufficient
-        stock to fulfill the cart quantity for the product in the current line.
+        """Check there is sufficient stock to fulfill the cart quantity for the product in the
+        current line.
 
         Note: `self.ensure_one()`.
 

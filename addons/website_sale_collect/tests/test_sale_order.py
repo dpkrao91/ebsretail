@@ -111,37 +111,13 @@ class TestSaleOrder(ClickAndCollectCommon):
         so._set_delivery_method(self.free_delivery)
         self.assertNotEqual(so.fiscal_position_id, fp_us)
 
-    def test_free_qty_calculated_from_max_in_store_wh_if_no_dm_on_order(self):
-        """Test that if no delivery method is set on the order, the free quantity is the
-        maximum available in all warehouses associated with the in-store delivery method.
-        """
-        warehouse_2 = self._create_warehouse()
-        self._add_product_qty_to_wh(self.storable_product.id, 15, warehouse_2.lot_stock_id.id)
-        self.in_store_dm.warehouse_ids = [Command.link(warehouse_2.id)]
-        # Ensure website has a warehouse and in-store DM is published
-        self.website.warehouse_id = self.warehouse
-        self.in_store_dm.is_published = True
-        # Create an order without a carrier.
-        so = self._create_so()
-        free_qty = so._get_free_qty(self.storable_product)
-        # Should be max(10 [WH1], 15 [WH2]) -> 15
-        self.assertEqual(free_qty, 15)
-
-    def test_free_qty_calculated_from_order_wh_if_dm_is_in_store(self):
-        self.warehouse_2 = self._create_warehouse()
-        self.website.warehouse_id = self.warehouse_2
-        so = self._create_in_store_delivery_order()
-        so.warehouse_id = self.warehouse
-        _, free_qty = so._get_cart_and_free_qty(self.storable_product)
-        self.assertEqual(free_qty, 10, msg="in store stock > website stock (10 > 0)")
-
-    def test_02_free_qty_includes_in_store_warehouses(self):
+    def test_free_qty_includes_in_store_warehouses(self):
         self.warehouse_2 = self._create_warehouse()
         self.website.warehouse_id = self.warehouse_2
         self._add_product_qty_to_wh(self.storable_product.id, 20, self.warehouse_2.lot_stock_id.id)
         so = self._create_in_store_delivery_order()
         so.warehouse_id = self.warehouse
-        _, free_qty = so._get_cart_and_free_qty(self.storable_product)
+        free_qty = so._get_free_qty(self.storable_product)
         self.assertEqual(free_qty, 20, msg="in store stock < website stock (10 < 20)")
 
     def test_prevent_buying_out_of_stock_products(self):

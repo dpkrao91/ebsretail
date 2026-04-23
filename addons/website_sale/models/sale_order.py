@@ -1056,7 +1056,18 @@ class SaleOrder(models.Model):
         :rtype: bool
         """
         self.ensure_one()
-        return self.order_line  # Empty cart => block the customer
+
+        if not self._has_deliverable_products():
+            return bool(self.order_line)  # Empty cart => block the customer
+
+        # Uses list comprehension to ensure all products are checked and potential alerts are saved.
+        if not all([sol._check_availability() for sol in self.order_line]):  # noqa: C419
+            self._add_warning_alert(
+                self.env._("Unfortunately, there is no longer enough stock to fulfill your order.")
+            )
+            return False
+
+        return True
 
     def _is_cart_ready_for_payment(self):
         """Whether the cart is ready to be confirmed and proceed to the checkout "Payment" step:
@@ -1171,9 +1182,7 @@ class SaleOrder(models.Model):
         for order in self:
             customer = order.partner_id
             customer_comm_partner_contacts = (
-                customer
-                | customer.commercial_partner_id
-                | customer.commercial_partner_id.child_ids
+                customer | customer.commercial_partner_id | customer.commercial_partner_id.child_ids
             )
             if not customer_comm_partner_contacts.user_ids:
                 partners_to_archive |= customer_comm_partner_contacts
@@ -1330,5 +1339,6 @@ class SaleOrder(models.Model):
 
     def _all_product_available(self):
         """Whether all the products are available on the current website."""
-        # Uses list comprehension to ensure all products are checked and potential alerts are saved.
-        return all([sol._check_availability() for sol in self.order_line])  # noqa: C419
+        if not (lines := self.order_line):
+            return True
+        return not any(product._is_sold_out() for product in lines.product_id)

@@ -69,6 +69,14 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
 
         self.assert_redirected_to(response, "/web/login?redirect=/shop/checkout")
 
+    def test_impossible_to_checkout_if_a_product_is_sold_out(self):
+        self.product.free_qty = 0
+
+        with self.mock_request(path="/shop/checkout", sale_order_id=self.cart.id):
+            response = self.CheckoutController.shop_checkout()
+
+        self.assertURLEqual(response.location, "/shop/cart")  # Redirected back to the cart
+
     def test_impossible_to_checkout_with_public_partner(self):
         self.cart.partner_id = self.public_partner
 
@@ -212,7 +220,7 @@ class TestCheckoutFlow(WebsiteSaleCommon, PaymentCommon, HttpCase):
             self.assertEqual(check_shop_cart_completion.call_count, 2)
             self.assertEqual(check_shop_address_completion.call_count, 2)
             self.assertEqual(check_shop_checkout_completion.call_count, 2)
-            check_shop_payment_completion.assert_called()
+            check_shop_payment_completion.assert_called_once()
 
     def test_redirect_on_price_change_on_payment(self):
         self.cart.partner_id.write(self.dummy_partner_address_values.copy())

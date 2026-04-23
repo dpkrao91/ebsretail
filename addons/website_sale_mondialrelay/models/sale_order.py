@@ -23,7 +23,7 @@ class SaleOrder(models.Model):
         ):
             self._add_blocking_alert(
                 self.env._(
-                    "Please update the address of delivery, Point Relais® can only be used with the"
+                    "Please update your delivery method, Point Relais® can only be used with the"
                     " delivery method Mondial Relay."
                 )
             )

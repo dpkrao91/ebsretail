@@ -65,18 +65,3 @@ class SaleOrder(models.Model):
         """
         self.ensure_one()
         return self.website_id.warehouse_id.id
-
-    def _is_cart_ready_for_checkout(self):
-        """Override of `website_sale` to prevent the user from proceeding if there is not enough
-        stock for some order lines."""
-        ready = super()._is_cart_ready_for_checkout()
-        if not self._has_deliverable_products():
-            return ready
-
-        if not self._all_product_available():
-            self._add_warning_alert(
-                self.env._("Unfortunately, there is no longer enough stock to fulfill your order.")
-            )
-            return False
-
-        return ready
