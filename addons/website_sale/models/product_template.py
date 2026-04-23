@@ -750,7 +750,7 @@ class ProductTemplate(models.Model):
         with_description = options['displayDescription']
         with_category = options['displayExtraLink']
         with_price = options['displayDetail']
-        domains = [website.sale_product_domain()]
+        domains = [website.sale_product_domain(), [('company_id', 'in', [False, website.company_id.id])]]
         category = options.get('category')
         tags = options.get('tags')
         min_price = options.get('min_price')
