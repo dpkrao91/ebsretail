@@ -723,7 +723,7 @@ class TemplateCompiler:
                 if attr in ('t-call', 't-ref', 't-custom-ref', 't-slot', 't-call-slot'):
                     self._process_dynamic_attribute(node, attr)
 
-            if 't-slot' in node.attrib or 't-call-slot' in node.attrib:
+            if 't-slot' in node.attrib or 't-call-slot' in node.attrib or 't-set-slot' in node.attrib:
                 for attr, value in node.attrib.items():
                     if not attr.startswith('t-'):
                         node.set(attr, self.expr_compiler.compile_expr(value))
@@ -1582,6 +1582,19 @@ tests = [
 """,
         "expected": """
 <div t-att-class="this.account?.balance &lt; 0 ? 'text-danger' : ''" t-out="this.formattedBalance(this.account)"/>
+""",
+    },
+    {
+        "name": " Add this to t-set-slot params",
+        "content": """
+<t t-set-slot="stand_number" route="`/pos-self/${selfOrder.config.id}/stand_number`">
+    <StandNumberPage />
+</t>
+""",
+        "expected": """
+<t t-set-slot="stand_number" route="`/pos-self/${this.selfOrder.config.id}/stand_number`">
+    <StandNumberPage />
+</t>
 """,
     },
     # TODO, not super important
