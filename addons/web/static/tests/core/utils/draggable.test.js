@@ -433,6 +433,7 @@ test("Focusing is not lost after clicking", async () => {
     await contains(".item").click();
     expect(".item").toBeFocused();
 });
+<<<<<<< df7d3b2122a1b070fa7d4ea941c7009d22f4c5ea
 
 test("allowDisconnected option", async () => {
     class List extends Component {
@@ -469,3 +470,42 @@ test("allowDisconnected option", async () => {
     await drop();
     expect.verifySteps(["drop", "end"]);
 });
+||||||| f2a81b80f4d051fb178014a31235d3c3af1dce77
+=======
+
+test("Dragging cancels previous drag sequences", async () => {
+    class List extends Component {
+        static template = xml`
+                <div t-ref="root" class="root">
+                    <ul class="list">
+                        <li t-foreach="[1, 2, 3]" t-as="i" t-key="i" t-esc="i" class="item" />
+                    </ul>
+                </div>`;
+        static props = ["*"];
+
+        setup() {
+            useDraggable({
+                ref: useRef("root"),
+                elements: ".item",
+            });
+        }
+    }
+
+    await mountWithCleanup(List);
+
+    expect(".item").toHaveCount(3);
+    expect(".o_dragged").toHaveCount(0);
+
+    contains(".item").drag();
+    await Promise.resolve();
+
+    // Immediatly start new drag sequence
+    const { cancel } = await contains(".item").drag();
+
+    expect(".o_dragged").toHaveCount(1);
+
+    await cancel();
+
+    expect(".o_dragged").toHaveCount(0);
+});
+>>>>>>> 60979a1c18e0a0078d11cdcacac1e6a985082187
