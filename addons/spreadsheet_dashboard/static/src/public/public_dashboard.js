@@ -7,8 +7,9 @@ import { useSpreadsheetNotificationStore } from "@spreadsheet/hooks";
 import * as spreadsheet from "@odoo/o-spreadsheet";
 import { Spreadsheet, Model } from "@odoo/o-spreadsheet";
 import { registry } from "@web/core/registry";
-export class PublicSpreadsheetDashboard extends Component {
-    static template = "spreadsheet_dashboard.PublicSpreadsheetDashboard";
+
+export class PublicDashboard extends Component {
+    static template = "spreadsheet_dashboard.PublicDashboard";
     static components = { Spreadsheet };
     static props = {
         dataUrl: String,
@@ -63,4 +64,4 @@ export class PublicSpreadsheetDashboard extends Component {
 
 registry
     .category("public_components")
-    .add("spreadsheet_dashboard.PublicSpreadsheetDashboard", PublicSpreadsheetDashboard);
+    .add("spreadsheet_dashboard.PublicDashboard", PublicDashboard);

@@ -11,7 +11,7 @@
         'views/public_readonly_spreadsheet_templates.xml',
     ],
     'assets': {
-        'web.chartjs_lib' : [
+        'web.chartjs_lib': [
             'spreadsheet/static/lib/chartjs-chart-geo/chartjs-chart-geo.js',
             'spreadsheet/static/lib/chart_js_treemap.js',
         ],
@@ -19,8 +19,6 @@
             'web/static/src/model/**/*.js',
             'web/static/src/views/**/*.js',
             'web/static/src/search/**/*.js',
-            # 'web/static/src/views/graph/graph_model.js',
-            # 'web/static/src/views/pivot/pivot_model.js',
             'web/static/src/polyfills/clipboard.js',
             ('include', 'web.chartjs_lib'),
             'spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js',
@@ -43,33 +41,19 @@
             ('include', 'spreadsheet.o_spreadsheet_core'),
             'web/static/src/core/commands/command_hook.js',
             'web/static/src/webclient/menus/menu_helpers.js',
-            # ('remove', 'web/static/src/public/public_root.js'),
-            # ('remove', 'web/static/src/public/public_root_instance.js'),
             ('remove', 'spreadsheet/static/src/ir_ui_menu/spreadsheet_link_service.js'),
             'spreadsheet/static/src/o_spreadsheet/o_spreadsheet.css',
             'spreadsheet/static/src/**/*.scss',
-            'spreadsheet/static/src/public_readonly_app/**/*.xml',
-            'spreadsheet/static/src/public_readonly_app/**/*.scss',
-            'spreadsheet/static/src/public_readonly_app/**/*',
         ],
         'web.assets_backend': [
             'spreadsheet/static/src/o_spreadsheet/o_spreadsheet.css',
             'spreadsheet/static/src/**/*.scss',
             'spreadsheet/static/src/assets_backend/**/*',
-            ('remove', 'spreadsheet/static/src/public_readonly_app/**/*.scss'),
             ('remove', 'spreadsheet/static/src/print_assets/**/*'),
-        ],
-        'web.assets_unit_tests_setup': [
-            ('include', 'spreadsheet.public_spreadsheet'),
-            ('include', 'spreadsheet.o_spreadsheet'),
         ],
         'web.assets_unit_tests': [
             'spreadsheet/static/tests/**/*',
-            # ('remove', 'spreadsheet/static/tests/public_spreadsheet/**/*'),
-            'spreadsheet/static/src/public_readonly_app/**/*.xml',
-            'spreadsheet/static/src/public_readonly_app/**/*.js',
-            # ('remove', 'spreadsheet/static/src/public_readonly_app/main.js'),
-            ('remove', 'spreadsheet/static/src/public_readonly_app/chart_component.js'),
+            ('include', 'spreadsheet.o_spreadsheet'),
         ],
     }
 }

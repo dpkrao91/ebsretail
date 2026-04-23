@@ -5,7 +5,8 @@ from odoo.exceptions import UserError
 
 class DashboardShareRoute(http.Controller):
     def _get_active_dashboard_share_or_not_found(self, share_id):
-        share = request.env["spreadsheet.dashboard.share"].sudo().browse(share_id).exists()
+        share = request.env["spreadsheet.dashboard.share"].sudo().browse(
+            share_id).exists()
         if not share or not share.active:
             raise request.not_found()
         return share
@@ -21,7 +22,7 @@ class DashboardShareRoute(http.Controller):
                 "share": share,
                 "is_frozen": True,
                 "session_info": request.env["ir.http"].session_info(),
-                "spreadsheet_public_component": "spreadsheet_dashboard.PublicReadonlySpreadsheet",
+                "spreadsheet_public_component": "spreadsheet_dashboard.PublicDashboard",
                 "spreadsheet_icon_src": "/spreadsheet_dashboard/static/description/icon.svg",
                 "props": {
                     "dataUrl": f"/dashboard/data/{share.id}/{token}",
@@ -36,7 +37,8 @@ class DashboardShareRoute(http.Controller):
         share = self._get_active_dashboard_share_or_not_found(share_id)
         share._check_dashboard_access(token)
         if not request.env.user.has_group('base.group_allow_export'):
-            raise UserError(_("You don't have the rights to export data. Please contact an Administrator."))
+            raise UserError(
+                _("You don't have the rights to export data. Please contact an Administrator."))
         stream = request.env["ir.binary"]._get_stream_from(
             share, "excel_export", filename=share.name
         )

@@ -6,6 +6,7 @@
         <script>
             odoo.__session_info__ = <t t-out="json.dumps(session_info)"/>;
         </script>
+        <t t-call="web.conditional_assets_tests"/>
         <t t-call-assets="spreadsheet.public_spreadsheet"/>
     </t>
     <t t-call="web.layout" head="head">
