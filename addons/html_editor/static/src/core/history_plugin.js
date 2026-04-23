@@ -176,7 +176,7 @@ export class HistoryPlugin extends Plugin {
             authorTimestamp: this.authorTimestamp,
         });
         const commit = new HistoryCommit({ data });
-        return this.writeCommit(commit);
+        return this.appendCommit(commit);
     }
 
     stash() {
@@ -211,7 +211,7 @@ export class HistoryPlugin extends Plugin {
                 commitTimestamp: revertedCommit.data.commitTimestamp,
                 relatedCommit: revertedCommit,
             });
-            this.writeCommit(
+            this.appendCommit(
                 new HistoryCommit({
                     type: HISTORY_COMMIT_TYPES.UNDO,
                     data: commitData,
@@ -237,7 +237,7 @@ export class HistoryPlugin extends Plugin {
                 commitTimestamp: revertedCommit.data.commitTimestamp,
                 relatedCommit: revertedCommit,
             });
-            this.writeCommit(
+            this.appendCommit(
                 new HistoryCommit({
                     type: HISTORY_COMMIT_TYPES.REDO,
                     data: commitData,
@@ -307,7 +307,7 @@ export class HistoryPlugin extends Plugin {
      * @param { HistoryCommit<T> } commit
      * @returns { HistoryCommit<T> | false }
      */
-    writeCommit(commit) {
+    appendCommit(commit) {
         // @todo @phoenix should we allow to pause the making of a commit?
         // if (!this.commitsActive) {
         //     return;
@@ -573,7 +573,7 @@ export class HistoryPlugin extends Plugin {
                     type: HISTORY_COMMIT_TYPES.RESTORE,
                     data: this.processCommitData({ relatedCommit }),
                 });
-                this.writeCommit(restoreCommit);
+                this.appendCommit(restoreCommit);
             }
             savePoint.data.hasBeenRestored = true;
             this.trigger("on_savepoint_restored_handlers", savePoint);
