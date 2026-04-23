@@ -5,8 +5,7 @@ from odoo.exceptions import UserError
 
 class DashboardShareRoute(http.Controller):
     def _get_active_dashboard_share_or_not_found(self, share_id):
-        share = request.env["spreadsheet.dashboard.share"].sudo().browse(
-            share_id).exists()
+        share = request.env["spreadsheet.dashboard.share"].sudo().browse(share_id).exists()
         if not share or not share.active:
             raise request.not_found()
         return share
