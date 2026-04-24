@@ -746,3 +746,44 @@ class TestValuationReconciliation(ValuationReconciliationTestCommon):
         svls = self.env['stock.valuation.layer'].search([])
         self.assertRecordValues(svls, [{'value': 4809.92, 'remaining_value': 4809.92}])
         self.assertAlmostEqual(svls.unit_cost, 0.87452999)
+
+    def test_tax_recomputation_after_creating_price_difference_lines(self):
+        """ We need to make sure that the creation of price diff lines does'nt recompute the value
+        of the tax after it has been manually changed
+        """
+        test_product = self.test_product_delivery
+        test_product.categ_id.write({"property_cost_method": "average"})
+        test_product.write({'standard_price': 5.0})
+        date_po_receipt = '2026-04-21'
+        date_so_delivery = '2026-04-21'
+        date_bill = '2026-04-21'
+        date_accounting = '2026-04-21'
+
+        # Create purchase order with a price of 5 and receive quantity
+        purchase_order = self._create_purchase(test_product, date_po_receipt, set_tax=True, quantity=1, price_unit=5)
+        with freeze_time(date_po_receipt):
+            self._process_pickings(purchase_order.picking_ids)
+
+        # Create sale order with a price of 5 and deliver quantity
+        sale_order = self._create_sale_order_one_line(price_unit=5, product_id=test_product, product_uom_qty=1.0)
+        with freeze_time(date_so_delivery):
+            self._process_pickings(sale_order.picking_ids)
+
+        # Create bill for PO
+        bill = self._create_invoice_for_po(purchase_order, date_bill)
+        with Form(bill) as move_form:
+            move_form.invoice_date = fields.Date.from_string(date_bill)
+            move_form.date = fields.Date.from_string(date_accounting)
+
+        # Set the price as 6 to create price diff lines for 1
+        bill.invoice_line_ids.write({
+            "price_unit": 6
+        })
+
+        # Manually change the total tax value
+        tax_line = bill.line_ids.filtered('tax_line_id')
+        bill.line_ids = [Command.update(tax_line.id, {'amount_currency': 1})]
+
+        bill.action_post()
+
+        self.assertEqual(tax_line.amount_currency, 1.0)
