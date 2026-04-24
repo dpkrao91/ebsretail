@@ -269,14 +269,10 @@ export class WebsiteBuilderClientAction extends Component {
         }
     }
 
-    get newPageParams() {
-        return {
+    onNewPage(keepUrl = false) {
+        const params = {
             websiteId: this.websiteService.currentWebsite.id,
         };
-    }
-
-    onNewPage(keepUrl = false) {
-        const params = { ...this.newPageParams };
         if (keepUrl) {
             params.forcedURL = this.websiteService.currentLocation;
         }

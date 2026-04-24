@@ -154,7 +154,7 @@ export class MenuDialog extends Component {
     }
 }
 
-export class MenuRow extends Component {
+class MenuRow extends Component {
     static template = "website.MenuRow";
     static props = {
         menu: Object,
@@ -400,11 +400,11 @@ export class EditMenuDialog extends Component {
         }
     }
 
-    getCreatePageParams(id) {
+    async createPage(id) {
         const menu = this.map.get(id);
         let url = menu.fields["url"];
         url = url.startsWith("/") ? url : "/" + url;
-        return {
+        this.dialogs.add(AddPageDialog, {
             onAddPage: ({ createdUrl }) => {
                 if (createdUrl) {
                     menu.fields["url"] = createdUrl;
@@ -415,10 +415,6 @@ export class EditMenuDialog extends Component {
             forcedURL: url,
             goToPage: !this.props.save,
             pageTitle: menu.fields["name"],
-        };
-    }
-
-    async createPage(id) {
-        this.dialogs.add(AddPageDialog, this.getCreatePageParams(id));
+        });
     }
 }
