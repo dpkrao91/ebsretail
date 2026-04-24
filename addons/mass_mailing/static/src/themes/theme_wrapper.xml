@@ -9,7 +9,13 @@
     <t t-name="mass_mailing.ThemeWrapper">
         <div class="container o_mail_wrapper o_mail_regular oe_unremovable">
             <div class="row mw-100 mx-0">
+<<<<<<< 9ea8bdc5eb2c4509cb9553e716a8bd5abb3d5850
                 <div class="col o_mail_no_options o_mail_wrapper_td bg-white oe_structure" t-out="this.html"/>
+||||||| d58f4ed332af35f6de26a93f07adf05368731e20
+                <div class="col o_mail_no_options o_mail_wrapper_td bg-white oe_structure" t-out="html"/>
+=======
+                <div class="col o_mail_no_options o_mail_wrapper_td oe_structure" t-out="html"/>
+>>>>>>> 2b8b27884caf43a21706f3d91a03ef030c6e6b04
             </div>
         </div>
     </t>
