@@ -730,6 +730,7 @@ class SaleOrder(models.Model):
             currency = self.currency_id or self.company_id.currency_id
             for line in self._get_priced_lines():
                 line_amount_after_discount = (line.price_subtotal / 100) * percentage
+<<<<<<< e262ef9a943c4d551f8ca49a9d6cd0f4204b9865
                 epd_lines.append(
                     self.env["account.tax"]._prepare_base_line_for_taxes_computation(
                         record=self,
@@ -753,6 +754,45 @@ class SaleOrder(models.Model):
                         special_type="early_payment",
                     )
                 )
+||||||| 2857c67dbb78e31c4ab765bbc93508a263029cef
+                epd_lines.append(self.env['account.tax']._prepare_base_line_for_taxes_computation(
+                    record=self,
+                    price_unit=-line_amount_after_discount,
+                    quantity=1.0,
+                    currency_id=currency,
+                    sign=1,
+                    special_type='early_payment',
+                    tax_ids=line.tax_ids.flatten_taxes_hierarchy().filtered(lambda tax: tax.amount_type != 'fixed'),
+                ))
+                epd_lines.append(self.env['account.tax']._prepare_base_line_for_taxes_computation(
+                    record=self,
+                    price_unit=line_amount_after_discount,
+                    quantity=1.0,
+                    currency_id=currency,
+                    sign=1,
+                    special_type='early_payment',
+                ))
+=======
+                epd_lines.append(self.env['account.tax']._prepare_base_line_for_taxes_computation(
+                    record=self,
+                    price_unit=-line_amount_after_discount,
+                    quantity=1.0,
+                    currency_id=currency,
+                    sign=1,
+                    special_mode='total_excluded',
+                    special_type='early_payment',
+                    tax_ids=line.tax_ids.flatten_taxes_hierarchy().filtered(lambda tax: tax.amount_type != 'fixed'),
+                ))
+                epd_lines.append(self.env['account.tax']._prepare_base_line_for_taxes_computation(
+                    record=self,
+                    price_unit=line_amount_after_discount,
+                    quantity=1.0,
+                    currency_id=currency,
+                    sign=1,
+                    special_mode='total_excluded',
+                    special_type='early_payment',
+                ))
+>>>>>>> e1c157a45bcd932ab6dcd50c268304176505bd39
         return epd_lines
 
     @api.depends("order_line.invoice_lines")
