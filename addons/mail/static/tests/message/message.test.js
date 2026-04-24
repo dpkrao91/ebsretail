@@ -5,6 +5,7 @@ import {
     focus,
     hover,
     insertText,
+    mailModels,
     onRpcBefore,
     openDiscuss,
     openFormView,
@@ -203,6 +204,61 @@ test("Editing message keeps the mentioned roles", async () => {
     await click(".o-mail-Message a", { text: "save" });
     await contains(".o-mail-Message-content", { text: "@admin edit (edited)" });
     await contains(".o-discuss-mention", { text: "@admin" });
+});
+
+test("Reply to inbox message with full composer shows a notification", async () => {
+    const pyEnv = await startServer();
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello World!",
+        message_type: "comment",
+        model: "res.partner",
+        res_id: serverState.partnerId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        is_read: true,
+        res_partner_id: serverState.partnerId,
+    });
+    mockService("action", {
+        doAction(action) {
+            if (action.res_model === "mail.compose.message") {
+                action.context.default_res_ids = JSON.stringify(action.context.default_res_ids);
+            }
+            return super.doAction(...arguments);
+        },
+    });
+    mailModels.MailComposeMessage._views = {
+        "form,false": `
+            <form>
+                <field name="body" widget="html_composer_message"/>
+                <footer>
+                    <button name="action_send_mail" type="object" string="Send"/>
+                    <button special="cancel" string="Discard"/>
+                </footer>
+            </form>
+        `,
+    };
+    const env = await start();
+    patchWithCleanup(env.services.notification, {
+        add(message, options) {
+            expect.step("notification");
+            return super.add(...arguments);
+        },
+    });
+    await openDiscuss("mail.box_history");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Reply')");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Open Full Composer')");
+    await click(".modal button:contains('Discard')");
+    await click(".o-mail-Message [title='Expand']");
+    await click(".o-dropdown-item:contains('Reply')");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".dropdown-item:contains('Open Full Composer')");
+    await click(".modal button:contains('Send')");
+    await animationFrame();
+    expect.verifySteps(["notification"]);
 });
 
 test("Can edit message comment in chatter", async () => {
