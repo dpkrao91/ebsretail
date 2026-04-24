@@ -33,8 +33,6 @@ class PortalWebClientController(WebclientController):
     def _process_request_for_all(self, store: Store, name, params):
         super()._process_request_for_all(store, name, params)
         if name == "/mail/chatter_fetch":
-            # Only search into website_message_ids, so apply the same domain to perform only one search
-            # extract domain from the 'website_message_ids' field
             fetch_params = params.pop("fetch_params", None)
             model = request.env[params.pop("thread_model")]
             thread = ThreadController._get_thread_with_access(
@@ -57,11 +55,9 @@ class PortalWebClientController(WebclientController):
             # supposed to see the portal as it is for the portal user, so they also have the same restriction.
             domain = (
                 Domain(self._setup_portal_message_fetch_extra_domain(params))
-                & Domain(model._fields['website_message_ids'].get_comodel_domain(model))
-                & Domain("res_id", "=", thread.id)
-                & Domain("subtype_id", "=", request.env.ref("mail.mt_comment").id)
-                & self._get_non_empty_message_domain()
-                & request.env["mail.message"]._get_search_domain_share()
+                & request.env["mail.message"]._get_share_domain()
+                & request.env["mail.message"]._get_non_empty_share_domain()
+                & thread._get_message_share_domain()
             )
             # sudo: mail.message - thread access is validated above, and domain is massively restricted to share-only messages
             messages = self._resolve_messages(
@@ -139,17 +135,6 @@ class PortalWebClientController(WebclientController):
             predicate=lambda t: t in portal_partner_by_thread,
             value=portal_partner_by_thread.get,
         )
-
-    @classmethod
-    def _get_non_empty_message_domain(self):
-        return (
-            Domain("body", "!=", False)
-            & Domain(
-                "body",
-                "not =like",
-                '<span class="o-mail-Message-edited" data-o-datetime="%"></span>',
-            )
-        ) | Domain("attachment_ids", "!=", False)
 
     @classmethod
     def _setup_portal_message_fetch_extra_domain(self, data) -> Domain:
