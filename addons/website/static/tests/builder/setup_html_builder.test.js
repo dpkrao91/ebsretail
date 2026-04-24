@@ -70,3 +70,8 @@ test("saved translation branding is removed in edit mode", async () => {
     `);
     expect(":iframe h1.title").toHaveInnerHTML("Hello");
 });
+
+test("data-name is set on snippets missing it at editor setup", async () => {
+    await setupWebsiteBuilder(`<section class="s_banner" data-snippet="s_banner"></section>`);
+    expect(":iframe .s_banner").toHaveAttribute("data-name", "Banner");
+});
