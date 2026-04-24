@@ -55,6 +55,12 @@ export class PrintPopup extends Component {
         return list;
     }
 
+    get displayPrintList() {
+        return this.printList.length % 2
+            ? [...this.printList.slice(1), this.printList[0]]
+            : this.printList;
+    }
+
     clickPrintButton(item) {
         item.method();
         this.props.close();
