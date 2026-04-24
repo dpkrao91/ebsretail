@@ -170,7 +170,7 @@ test("Rounding sale DOWN 1 (cash only)", async () => {
     expect(order.change).toBe(0);
 });
 
-test("[Old Tour] PaymentScreenRoundingUp", async () => {
+test("Rounding sale UP 0.05 (cash only)", async () => {
     const store = await setupPosEnv();
     const { cashPm } = prepareRoundingVals(store, 0.05, "UP", true);
     const order = await getSingleProductRoundingOrder(store, 1.96);
@@ -189,7 +189,7 @@ test("[Old Tour] PaymentScreenRoundingUp", async () => {
     expect(refundOrder.canBeValidated()).toBe(true);
 });
 
-test("[Old Tour] PaymentScreenRoundingDown", async () => {
+test("Rounding sale DOWN 0.05 (cash only)", async () => {
     const store = await setupPosEnv();
     const { cashPm } = prepareRoundingVals(store, 0.05, "DOWN", true);
     const order = await getSingleProductRoundingOrder(store, 1.98);
@@ -208,7 +208,7 @@ test("[Old Tour] PaymentScreenRoundingDown", async () => {
     expect(refundOrder.canBeValidated()).toBe(true);
 });
 
-test("[Old Tour] PaymentScreenTotalDueWithOverPayment", async () => {
+test("total due calculation with overpayment", async () => {
     const store = await setupPosEnv();
     const { cashPm } = prepareRoundingVals(store, 0.05, "DOWN", true);
     const order = store.addNewOrder();

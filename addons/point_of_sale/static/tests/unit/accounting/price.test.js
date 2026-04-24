@@ -124,7 +124,7 @@ test("Combo prices incl and excl", async () => {
     expect(comboChildLine.comboTotalPriceWithoutTax).toBe(3);
 });
 
-test("[Old Tour] FiscalPositionNoTax", async () => {
+test("fiscal position no tax", async () => {
     const store = await setupPosEnv();
     const includedTax = createTax(store, "Tax 15%", 15, true);
     const fiscalPosition = store.models["account.fiscal.position"].create({
@@ -145,7 +145,7 @@ test("[Old Tour] FiscalPositionNoTax", async () => {
     expect(order.lines[0].discount).toBe(undefined);
 });
 
-test("[Old Tour] FiscalPositionIncl", async () => {
+test("fiscal position incl", async () => {
     const store = await setupPosEnv();
     const taxIncl20 = createTax(store, "Tax incl.20%", 20, true);
     const taxIncl10 = createTax(store, "Tax incl.10%", 10, true);
@@ -175,7 +175,7 @@ test("[Old Tour] FiscalPositionIncl", async () => {
     expect(order.displayPrice).toBe(110);
 });
 
-test("[Old Tour] FiscalPositionExcl", async () => {
+test("fiscal position excl", async () => {
     const store = await setupPosEnv();
     const taxExcl20 = createTax(store, "Tax excl.20%", 20, false);
     const taxExcl10 = createTax(store, "Tax excl.10%", 10, false);
@@ -205,7 +205,7 @@ test("[Old Tour] FiscalPositionExcl", async () => {
     expect(order.displayPrice).toBe(100);
 });
 
-test("[Old Tour] FiscalPositionNoTaxRefund", async () => {
+test("fiscal position no tax refund", async () => {
     const store = await setupPosEnv();
     const includedTax = createTax(store, "Tax 15%", 15, true);
     const zeroTax = createTax(store, "Tax 0%", 0, true);

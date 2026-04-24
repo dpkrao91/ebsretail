@@ -433,7 +433,7 @@ test("combo variant mix uses selected variant and attributes", async () => {
     expect(comboLine.attribute_value_ids.map((v) => v.name).sort()).toEqual(["Blue", "Large"]);
 });
 
-test("[Old Tour] test_line_configurators_product", async () => {
+test("line configurators product", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();
     const configurableProduct = createConfigurableChair(store);
@@ -477,7 +477,7 @@ test("[Old Tour] test_line_configurators_product", async () => {
     ).toEqual(["Cushion", "Headrest"]);
 });
 
-test("[Old Tour] test_line_configurators_combo", async () => {
+test("line configurators combo", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();
     const configurableProduct = createConfigurableChair(store);

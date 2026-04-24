@@ -1915,16 +1915,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertTrue(edited_orders[0].account_move)
         self.assertEqual(edited_orders[0].partner_id.name, 'Partner Test 1')
 
-    def test_add_multiple_serials_at_once(self):
-        self.product_a = self.env['product.product'].create({
-            'name': 'Product A',
-            'is_storable': True,
-            'tracking': 'serial',
-            'available_in_pos': True,
-        })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, "AddMultipleSerialsAtOnce", login="pos_user")
-
     def test_order_and_invoice_amounts(self):
         payment_term = self.env['account.payment.term'].create({
             'name': "early_payment_term",
