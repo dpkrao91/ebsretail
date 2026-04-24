@@ -5,7 +5,6 @@ import { compareDatetime } from "@mail/utils/common/misc";
 import { rpc } from "@web/core/network/rpc";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
-import { Deferred } from "@web/core/utils/concurrency";
 
 /**
  * @typedef SuggestedRecipient
@@ -154,16 +153,18 @@ export class Thread extends Record {
         },
     });
     isLoadingAttachments = false;
-    isLoadedDeferred = new Deferred();
+    isLoadedResolvers = Promise.withResolvers();
+    isLoadedPromise = this.isLoadedResolvers.promise;
     isLoaded = fields.Attr(false, {
         /** @this {import("models").Thread} */
         onUpdate() {
             if (this.isLoaded) {
-                this.isLoadedDeferred.resolve();
+                this.isLoadedResolvers.resolve();
             } else {
-                const def = this.isLoadedDeferred;
-                this.isLoadedDeferred = new Deferred();
-                this.isLoadedDeferred.then(() => def.resolve());
+                const resolvers = this.isLoadedResolvers;
+                this.isLoadedResolvers = Promise.withResolvers();
+                this.isLoadedPromise = this.isLoadedResolvers.promise;
+                this.isLoadedPromise.then(() => resolvers.resolve());
             }
         },
     });
@@ -689,7 +690,7 @@ export class Thread extends Record {
     markAsRead(options) {
         const newestPersistentMessage = this.newestPersistentOfAllMessage;
         if (!newestPersistentMessage && !this.isLoaded) {
-            this.isLoadedDeferred
+            this.isLoadedPromise
                 .then(() => new Promise(setTimeout))
                 .then(() => this.markAsRead(options));
             return;
